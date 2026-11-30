@@ -734,9 +734,10 @@ td.pic .has .pic-cnt{position:absolute;top:-3px;right:-3px;background:var(--navy
 #monitorView .head h1{font-size:22px;margin:0}
 #monitorView .head .sub{margin:0}
 .pd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;
-  grid-template-areas:"date k1 k2 k3 k4" "flow flow flow flow flow" "dur dur aging aging aging" "trend trend trend trend trend" "sys sys sys rank rank" "board board board board board"}
+  grid-template-areas:"date k1 k2 k3 k4" "flow flow flow flow flow" "dur dur aging aging aging" "systime systime systime systime systime" "trend trend trend trend trend" "sys sys sys rank rank" "board board board board board"}
 .a-date{grid-area:date}.a-k1{grid-area:k1}.a-k2{grid-area:k2}.a-k3{grid-area:k3}.a-k4{grid-area:k4}.a-flow{grid-area:flow}.a-dur{grid-area:dur}
-.a-aging{grid-area:aging}.a-trend{grid-area:trend}.a-sys{grid-area:sys}.a-rank{grid-area:rank}.a-board{grid-area:board}
+.a-aging{grid-area:aging}.a-trend{grid-area:trend}.a-sys{grid-area:sys}.a-rank{grid-area:rank}.a-board{grid-area:board}.a-systime{grid-area:systime}
+.stw{overflow-x:auto}.sttbl{width:100%;min-width:760px;table-layout:auto;border-collapse:collapse;font-size:13.5px}.sttbl th,.sttbl td{padding:8px 10px;border-bottom:1px solid var(--line,#E6EAF2);text-align:left;vertical-align:middle}.sttbl thead th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}.sttbl tbody th{font-weight:600;min-width:170px;width:24%;white-space:normal;overflow-wrap:anywhere;line-height:1.3}.sttbl .num{text-align:right;white-space:nowrap}.sttbl small{display:block;font-size:11px;color:var(--muted);font-weight:400}.sttbl td.slow{color:#C4141B;font-weight:700}.sttbl .stbar{min-width:180px;width:36%}.stnote{color:var(--muted);font-size:12px}
 .pk{display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative}
 .pk .kt{font-family:'Anuphan',sans-serif;font-weight:600;color:var(--ink-2);font-size:14px;margin:0 0 4px}
 .pk .kv{font-size:32px;font-weight:700;letter-spacing:-0.02em}
@@ -753,7 +754,7 @@ td.pic .has .pic-cnt{position:absolute;top:-3px;right:-3px;background:var(--navy
 .kpi-target.ok{color:#157A43;border-color:#B7E1C6;background:#F2FAF5}.kpi-target.bad{color:#C4141B;border-color:#F3B4B6;background:#FFF6F6}
 @media (max-width: 1100px){
   .pd{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
-    grid-template-areas:"date date" "k1 k2" "k3 k4" "flow flow" "dur dur" "aging aging" "trend trend" "sys sys" "rank rank" "board board"}
+    grid-template-areas:"date date" "k1 k2" "k3 k4" "flow flow" "dur dur" "aging aging" "systime systime" "trend trend" "sys sys" "rank rank" "board board"}
   .fd{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
     grid-template-areas:"range range" "total month" "type type" "months months" "factory factory" "share share" "system system" "mtype mtype" "machine machine" "jobs jobs"}
   .board{grid-template-columns:1fr;gap:14px}
@@ -2036,7 +2037,7 @@ body.sheet-open{overflow:hidden}
 <script src="workload.js"></script>
 <script>
 // เวอร์ชันเว็บ (แสดงใต้โลโก้): เพิ่มทีละ 1 ทุกครั้งที่อัปโหลดขึ้น GitHub เช่น 0.0.0.0 → 0.0.0.1 จะได้รู้ว่าเว็บอัปเดตแล้ว
-const APP_VER = '0.0.0.42';
+const APP_VER = '0.0.0.43';
 document.querySelectorAll('.appver').forEach(e => { e.textContent = 'v' + APP_VER; });
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbzltyiurIvglNRQOUUfW9J2KvD_1gYmzV8i7IVfKZQn6T1rlPbe5Gprjz7nKMEI4qk3/exec',  // URL ของ Apps Script web app (ลงท้ายด้วย /exec) — เว้นว่าง = โหมดตัวอย่าง
@@ -3069,6 +3070,22 @@ function renderMonitor(force) {
     <span class="hbt"><span style="width:${(s.avg || 0) / durMax * 100}%;background:${gfill(s.color)}"></span></span><b>${days1(s.avg)}<small>${s.v.length} งาน</small></b></div>`).join('');
   const segSum = seg.reduce((a, s) => a + (s.avg || 0), 0);
   const leadBar = segSum ? `<div class="lead"><div class="hbr"><span>เส้นทางเฉลี่ยรวม</span>${stackBar(seg.map(s => ({ n: s.avg || 0, color: s.color, label: days1(s.avg), tip: s.name + ': ' + days1(s.avg) })), segSum)}<b>${days1(segSum)}</b></div></div>` : '';
+  // time per system: average of each step + lead time, jobs reported in the range (red = slower than the all-systems average)
+  let sysTimeHtml = empty;
+  if (scol && total) {
+    const g = {}; rows.forEach(x => { const k = String(x.r[scol] || '').trim() || 'ไม่ระบุ'; (g[k] = g[k] || []).push(x); });
+    const list = Object.entries(g).map(([k, L]) => {
+      const st = [span => L.map(x => span(x.rep, x.asg)), span => L.map(x => span(x.asg, x.ins)), span => L.map(x => span(x.ins, x.fin))].map(f => avg(durs(f(span))));
+      const ld = durs(L.filter(x => x.stage === 'done').map(x => span(x.rep, x.fin)));
+      return { k, n: L.length, open: L.filter(x => x.stage !== 'done').length, st, lead: avg(ld), nLead: ld.length };
+    }).sort((a, b) => (b.lead ?? -1) - (a.lead ?? -1) || b.n - a.n);
+    const barMax = Math.max(1, ...list.map(s => s.st.reduce((a, v) => a + (v || 0), 0)));
+    const cell = (v, ref) => `<td class="num${v !== null && ref !== null && v > ref * 1.2 ? ' slow' : ''}">${days1(v)}</td>`;
+    sysTimeHtml = `<div class="legend">${seg.map(s => `<span><i style="background:${gfill(s.color)}"></i>${esc(s.name)}</span>`).join('')}<span class="stnote">ตัวแดง = นานกว่าค่าเฉลี่ยทุกระบบเกิน 20%</span></div>
+      <div class="stw"><table class="sttbl"><thead><tr><th scope="col">ระบบ</th><th scope="col" class="num">งาน<small>ค้าง</small></th>${seg.map(s => `<th scope="col" class="num" title="${esc(s.hint)}">${esc(s.name)}<small>${days1(s.avg)}</small></th>`).join('')}<th scope="col" class="num" title="แจ้ง → วิศวะอนุมัติ (งานเสร็จ)">Lead time<small>${days1(lead)}</small></th><th scope="col">สัดส่วนเวลา</th></tr></thead>
+      <tbody>${list.map(s => `<tr><th scope="row" title="${esc(s.k)}">${esc(s.k)}</th><td class="num">${fmt(s.n)}<small>${fmt(s.open)}</small></td>${s.st.map((v, i) => cell(v, seg[i].avg)).join('')}${cell(s.lead, lead).replace('</td>', `<small>${fmt(s.nLead)} งานเสร็จ</small></td>`)}
+        <td class="stbar">${stackBar(seg.map((g2, i) => ({ n: s.st[i] || 0, color: g2.color, label: '', tip: s.k + ' · ' + g2.name + ': ' + days1(s.st[i]) })), barMax)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
 
   // monthly in / out / backlog (12 months ending at the range end or today)
   const end = to || today;
@@ -3125,6 +3142,7 @@ function renderMonitor(force) {
     <section class="card a-dur"><h2>เวลาที่ใช้ในแต่ละช่วง</h2><p class="cap">เฉลี่ยจากงานที่มีเวลาบันทึกครบทั้งสองจุด</p>${total ? `<div class="hb">${durRows}</div>${leadBar}` : empty}</section>
     <section class="card a-aging"><h2>อายุงานค้างในแต่ละขั้นตอน</h2><p class="cap">นับจากวันที่เข้าขั้นนั้น</p>
       <div class="legend">${AGE_BUCKETS.map(b => `<span><i style="background:${gfill(b.color)}"></i>${b.name}</span>`).join('')}</div>${open.length ? `<div class="hb">${agingRows}</div>` : '<p class="mempty">ไม่มีงานค้าง</p>'}</section>
+    <section class="card a-systime"><h2>เวลาที่ใช้ตามระบบ</h2><p class="cap">เฉลี่ยแต่ละช่วงของงานที่แจ้งในช่วงที่เลือก · เรียงจาก Lead time นานสุด · หัวคอลัมน์ = ค่าเฉลี่ยทุกระบบ</p>${sysTimeHtml}</section>
     <section class="card a-trend"><h2>งานเข้า · งานเสร็จ · งานค้าง รายเดือน</h2>
       <div class="legend"><span><i style="background:${gfill('#E89A2C')}"></i>งานเข้า</span><span><i style="background:${gfill('#1E9152')}"></i>งานเสร็จ</span><span><i class="lline"></i>งานค้างสิ้นเดือน (แกนขวา)</span></div>${trendSvg(months)}</section>
     <section class="card a-sys"><h2>งานค้างตามระบบ</h2><p class="cap">8 ระบบที่มีงานค้างมากที่สุด แยกตามขั้นตอน</p>${sysHtml}</section>

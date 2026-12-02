@@ -2037,7 +2037,7 @@ body.sheet-open{overflow:hidden}
 <script src="workload.js"></script>
 <script>
 // เวอร์ชันเว็บ (แสดงใต้โลโก้): เพิ่มทีละ 1 ทุกครั้งที่อัปโหลดขึ้น GitHub เช่น 0.0.0.0 → 0.0.0.1 จะได้รู้ว่าเว็บอัปเดตแล้ว
-const APP_VER = '0.0.0.43';
+const APP_VER = '0.0.0.44';
 document.querySelectorAll('.appver').forEach(e => { e.textContent = 'v' + APP_VER; });
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbzltyiurIvglNRQOUUfW9J2KvD_1gYmzV8i7IVfKZQn6T1rlPbe5Gprjz7nKMEI4qk3/exec',  // URL ของ Apps Script web app (ลงท้ายด้วย /exec) — เว้นว่าง = โหมดตัวอย่าง
@@ -5773,12 +5773,17 @@ const canJobDue = (s, tech) => isEngR() ? !isDone(s) : role() === 'technician' &
 const canFixAction = s => isEngR() ? !isDone(s) : role() === 'technician' && isWork(s);
 
 // every call is a POST with the session token (text/plain avoids the CORS preflight)
+const RETRY_OPS = new Set(['login', 'jobs', 'pm', 'machines', 'costs', 'avatars', 'follow', 'photos', 'pmTimes', 'pmTrend', 'pmSchedule', 'pmEdit', 'pmPic', 'attention', 'jobDue', 'pmTimeSave']);
 async function api(payload) {
   const body = Object.assign({ token: state.token }, payload);
   let data;
   if (DEMO) data = await demoApi(body);
   else {
-    const res = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const send = () => fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    // Google sometimes refuses a call before the script runs (Executions: Failed, 0 s) and the browser sees only a TypeError:
+    // ask once more after 1.5 s, but only for reads and saves that overwrite (sending twice cannot make a second job or photo; at most a second Web_Actions row)
+    let res;
+    try { res = await send(); } catch (e) { if (!(e instanceof TypeError) || !RETRY_OPS.has(payload.op)) throw e; await new Promise(r => setTimeout(r, 1500)); res = await send(); }
     if (!res.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด (HTTP ' + res.status + ')');
     try { data = await res.json(); } catch { throw new Error('ข้อมูลที่ได้ไม่ใช่ JSON — ตรวจสอบว่า Web app ตั้งสิทธิ์เป็น “ทุกคน”'); }
   }

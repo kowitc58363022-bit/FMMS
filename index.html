@@ -1719,6 +1719,10 @@ body.pm-only .nav a:not(.pmnav),body.pm-only #phoneNav a:not(.pmnav),body.pm-onl
 .tcard.late .tdots .dt.now{background:linear-gradient(135deg,#FF5A5F,#C4141B);box-shadow:0 0 0 4px #E31B2333}
 .tempty{text-align:center;color:var(--muted);padding:40px 0}
 .tnote{text-align:center;color:var(--muted);font-size:12.5px;margin:4px 0 0}
+.tsec{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-size:14px;font-weight:700;color:var(--muted)}.tsec:first-child{margin-top:4px}
+.tsec span{background:#EEF1F6;color:var(--ink-2);border-radius:999px;font-size:12px;padding:1px 8px}
+.tsec.wait{color:#A35F00}.tsec.wait span{background:#E8860C;color:#fff}
+.tcard.tnew{border-color:#F5C58A;box-shadow:inset 3px 0 0 #E8860C}
 .tsheet{position:fixed;inset:0;z-index:60;background:#16213E66;display:flex;align-items:flex-end}
 .tsheet[hidden]{display:none}
 .tsheet-in{position:relative;width:100%;max-height:88vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));animation:tsUp .22s cubic-bezier(.32,.72,0,1)}
@@ -4098,8 +4102,10 @@ function trackCard(x) {
   const s = trackStep(x), today = new Date(); today.setHours(0, 0, 0, 0);
   const lateBy = x.late && x.due ? Math.max(1, Math.round((today - x.due) / DAY)) : 0;
   const right = x.done ? (x.days !== null ? 'ใช้เวลา ' + x.days + ' วัน' : '') : lateBy ? 'เกินกำหนด ' + lateBy + ' วัน' : x.late ? 'เกินกำหนด' : x.due ? 'กำหนดเสร็จ ' + ymd(x.due) : x.days === 0 ? 'แจ้งวันนี้' : x.days !== null ? 'แจ้งมา ' + x.days + ' วัน' : '';
-  const who = s === 0 ? 'รอมอบหมายช่าง' : trackLabel(x) + (x.tech ? ' · ' + x.tech : '');
-  return `<button type="button" class="tcard${x.late ? ' late' : ''}${x.done ? ' done' : ''}" data-track="${esc(x.id)}">
+  // technician: a job given to them that they have not pressed รับงาน on yet
+  const take = role() === 'technician' && x.stage === 'new' && !!x.tech;
+  const who = s === 0 ? 'รอมอบหมายช่าง' : take ? 'ยังไม่กดรับงาน · ' + x.tech : trackLabel(x) + (x.tech ? ' · ' + x.tech : '');
+  return `<button type="button" class="tcard${x.late ? ' late' : ''}${x.done ? ' done' : ''}${take ? ' tnew' : ''}" data-track="${esc(x.id)}">
     <span class="tc1"><span>${esc([x.id, x.machine, x.factory].filter(Boolean).join(' · '))}</span>${x.priority ? `<b class="tp tp-${x.priority.toLowerCase()}">${x.priority}</b>` : ''}</span>
     <span class="tc2">${esc(x.problem) || '—'}</span>
     ${trackDots(x)}
@@ -4118,7 +4124,12 @@ function renderTrack() {
   if (facs.length > 1) $('trackFac').innerHTML = [''].concat(facs.slice().sort(natural)).map(v => `<button type="button" class="facb" data-fac="${esc(v)}" aria-pressed="${upper(state.fac) === upper(v)}">${v ? esc(v) : 'ทุกโรงงาน'}</button>`).join('');
   document.querySelectorAll('#trackSort [data-tsort]').forEach(b => b.setAttribute('aria-pressed', String(state.trackSort === b.dataset.tsort)));
   const list = tab === 'done' ? done : tab === 'late' ? late : open;
-  $('trackList').innerHTML = list.length ? list.map(trackCard).join('')
+  // technician, open tab: jobs waiting for รับงาน first, under their own heading
+  const wait = tab === 'open' && role() === 'technician' ? list.filter(x => x.stage === 'new' && x.tech) : [];
+  const rest = list.filter(x => !wait.includes(x));
+  $('trackList').innerHTML = wait.length ? `<h3 class="tsec wait">รอกดรับงาน <span>${wait.length}</span></h3>${wait.map(trackCard).join('')}`
+      + (rest.length ? `<h3 class="tsec">กำลังดำเนินการ <span>${rest.length}</span></h3>${rest.map(trackCard).join('')}` : '')
+    : list.length ? list.map(trackCard).join('')
     : `<p class="tempty">${state.trackQ ? 'ไม่พบงานที่ค้นหา' : tab === 'done' ? 'ยังไม่มีงานที่เสร็จใน 30 วันที่ผ่านมา' : 'ไม่มีงานค้าง'}</p>`;
   if (tab === 'done' && list.length) $('trackList').insertAdjacentHTML('beforeend', '<p class="tnote">แสดงงานที่เสร็จใน 30 วันล่าสุด</p>');
   const n = $('phoneNav') && $('phoneNav').querySelector('[data-pn="track"] .pnb');

@@ -1425,6 +1425,7 @@ body.pm-only .nav a:not(.pmnav),body.pm-only #phoneNav a:not(.pmnav),body.pm-onl
 .pmrow .dt{font-size:13.5px;color:var(--ink-2)}
 .pst{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .pst.done{background:#E6F4EA;color:#157A43}.pst.review{background:#FAF3FD;color:#7B2FA0}.pst.todo{background:#EEF1F6;color:#3A4560}.pst.late{background:#FDE7E8;color:#C4141B}
+.pst.insp{background:#E3F0FF;color:#0B63CE}.pmrow.insp{--pc:#1E88E5}
 .pmrow.done,.pmkpi .done{--pc:#2EAA62}.pmrow.review,.pmkpi .review{--pc:#9B51C8}.pmrow.late,.pmkpi .late{--pc:#E31B23}.pmrow.todo,.pmkpi .todo{--pc:#8A97B0}.pmkpi .all{--pc:var(--navy)}
 .pmmc{display:inline-block;font-size:11.5px;font-weight:600;color:#A35F00;background:#FFF8EC;border-radius:6px;padding:1px 6px;margin-left:6px}
 .pmmore{margin:10px 0 0;width:100%;min-height:44px;border:1.5px dashed var(--line);border-radius:12px;background:#fff;color:var(--navy);font:inherit;font-weight:600;cursor:pointer}
@@ -1504,7 +1505,8 @@ body.pm-only .nav a:not(.pmnav),body.pm-only #phoneNav a:not(.pmnav),body.pm-onl
 .pmday .bar{display:block;font-size:11px;line-height:1.5;font-weight:600;text-transform:uppercase;border-radius:3px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;border:0;width:100%;text-align:left;font-family:inherit;cursor:pointer}
 .pmday .bar,.pmday .mo2,.pmday .dnum,.pmday .dots,.pmweek .bar,.pmweek .wh{margin:0!important}
 .pmcal.mo .pmday{gap:2px}
-.bar.done{background:#14A83B}.bar.review{background:#E07F00}.bar.todo,.bar.late{background:#D3141C}
+.bar.done{background:#14A83B}.bar.review{background:#E07F00}.bar.todo,.bar.late{background:#D3141C}.bar.insp{background:#1E88E5}
+.btn.insp{background:#1E88E5;border-color:#1E88E5;color:#fff}.btn.insp.off{background:#fff;color:#0B63CE}
 .pmday .bar:hover{filter:brightness(.92)}
 .pmday .mo2{display:block;font-size:10.5px;font-weight:700;text-align:center;color:#fff;background:#1A1D20;border-radius:3px;border:0;width:100%;cursor:pointer;font-family:inherit;line-height:1.5}
 .pmday .dnum{align-self:center;font-size:13px;font-weight:600;color:var(--ink-2);min-width:24px;height:24px;display:grid;place-items:center;border-radius:50%;border:0;background:none;cursor:pointer;font-family:inherit}
@@ -1590,7 +1592,7 @@ body.pm-only .nav a:not(.pmnav),body.pm-only #phoneNav a:not(.pmnav),body.pm-onl
 .pmwl2{display:grid;gap:8px}.pmwl2 .pmwc{cursor:default}
 .pmwo{flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
 .pmwq{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--navy);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.pmwq:disabled{opacity:.6}
-.pmwc.late,.pmwc.todo{border-left-color:#E31B23}.pmwc.review{border-left-color:#9B51C8}.pmwc.done{border-left-color:#2EAA62}
+.pmwc.late,.pmwc.todo{border-left-color:#E31B23}.pmwc.insp{border-left-color:#1E88E5}.pmwc.review{border-left-color:#9B51C8}.pmwc.done{border-left-color:#2EAA62}
 .pmme-c.late{border-color:#F3B7BA;background:#FFF8F8}
 .pmme-c .top{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:0;font:inherit;text-align:left;color:inherit;cursor:pointer}
 .pmme-c .top b{font-size:16.5px;color:var(--ink)}.pmme-c .top i{margin-left:auto;font-style:normal;color:var(--muted);font-size:20px;line-height:1}
@@ -2037,7 +2039,7 @@ body.sheet-open{overflow:hidden}
 <script src="workload.js"></script>
 <script>
 // เวอร์ชันเว็บ (แสดงใต้โลโก้): เพิ่มทีละ 1 ทุกครั้งที่อัปโหลดขึ้น GitHub เช่น 0.0.0.0 → 0.0.0.1 จะได้รู้ว่าเว็บอัปเดตแล้ว
-const APP_VER = '0.0.0.44';
+const APP_VER = '0.0.0.45';
 document.querySelectorAll('.appver').forEach(e => { e.textContent = 'v' + APP_VER; });
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbzltyiurIvglNRQOUUfW9J2KvD_1gYmzV8i7IVfKZQn6T1rlPbe5Gprjz7nKMEI4qk3/exec',  // URL ของ Apps Script web app (ลงท้ายด้วย /exec) — เว้นว่าง = โหมดตัวอย่าง
@@ -4801,8 +4803,11 @@ function syncUrl() {
 
 // ---------- แผน PM (from AppSheet PM PLAN; Code.gs ops pm, pmFile, pmSchedule, pmSubmit, pmApprove, pmSendBack, pmEdit) ----------
 const PM_MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
-const PM_S = { todo: 'INCOMPLETED', review: 'WAIT FOR APPROVE', done: 'COMPLETED' };
-const PM_ST = { done: 'เสร็จแล้ว', review: 'รออนุมัติ', todo: 'ยังไม่ทำ', late: 'เลยกำหนด' };
+const PM_S = { todo: 'INCOMPLETED', review: 'WAIT FOR APPROVE', done: 'COMPLETED', insp: 'WAIT FOR INSPECTION' };
+const PM_ST = { done: 'เสร็จแล้ว', review: 'รออนุมัติ', todo: 'ยังไม่ทำ', late: 'เลยกำหนด', insp: 'รอ INSPECTION' };
+// WAIT FOR INSPECTION stays todo / late (not done) for counts and lists; x.wi only paints it blue with its own label
+const pmCls = x => x.st + (x.wi ? ' insp' : ''), pmLbl = x => x.wi ? PM_ST.insp : PM_ST[x.st];
+const pmStIs = (x, k) => k === 'insp' ? x.wi : x.st === k;
 const canPM = () => !!state.user && ['technician', 'engineer', 'admin', 'customer'].includes(role());   // customer: view only, own factories · signed out: role() says customer, so check the user (else the plan page keeps calling op pm with no token and logs the next sign-in out)
 var pmv = { cal: { mode: 'month', date: new Date() }, year: new Date().getFullYear(), month: new Date().getMonth() + 1, tab: 'list', f: { pic: '', theme: '', loc: '', mc: '' }, st: '', q: '', day: '', data: {}, loading: '', err: '', shown: 150, files: [], mineF: 'today' };
 try { const t = store.get('ct_pmTab'); if (t === 'cal' || t === 'list' || t === 'dash' || t === 'mon') pmv.tab = t; } catch {}
@@ -4820,7 +4825,7 @@ function pmItems(yr = pmv.year) {
     const s = upper(o.Status);
     const st = s === PM_S.done ? 'done' : s === PM_S.review ? 'review' : (m && y * 12 + m - 1 < ym ? 'late' : 'todo');
     const plan = parseAny(o.PlanDate), act = parseAny(o.ActualDate);
-    return { o, id: o.PMID, m, y, st, plan, act, day: plan || act, pic: pmPicName(o.PIC), theme: pmTheme(o.JobTheme), stop: /STOP/i.test(o.MachineState) };
+    return { o, id: o.PMID, m, y, st, wi: s === PM_S.insp, plan, act, day: plan || act, pic: pmPicName(o.PIC), theme: pmTheme(o.JobTheme), stop: /STOP/i.test(o.MachineState) };
   });
   return d.items;
 }
@@ -4883,7 +4888,7 @@ function pmBase(allMonths) {
 }
 function pmFiltered() {
   const ORD = { late: 0, todo: 1, review: 2, done: 3 };
-  return pmBase().filter(x => (!pmv.st || x.st === pmv.st) && (!pmv.day || (pmv.day === 'none' ? !x.day : x.day && isoDay(x.day) === pmv.day)))
+  return pmBase().filter(x => (!pmv.st || pmStIs(x, pmv.st)) && (!pmv.day || (pmv.day === 'none' ? !x.day : x.day && isoDay(x.day) === pmv.day)))
     .sort((a, b) => ORD[a.st] - ORD[b.st] || a.m - b.m || ((a.day || 0) - (b.day || 0)) || natural(a.o.MachineID, b.o.MachineID));
 }
 function pmNavMark() {
@@ -4939,14 +4944,14 @@ function pmWeekHtml() {
   const strip = days.map(d => { const iso = isoDay(d), L = by[iso] || [], open = L.filter(x => x.st === 'todo' || x.st === 'late').length;
     return `<button type="button" class="pmwd${iso === sIso ? ' on' : ''}${iso === tIso ? ' today' : ''}" data-pmwd="${iso}" aria-label="${PM_DOW[d.getDay()]} ${d.getDate()} · ${L.length} งาน"><small>${PM_DOW[d.getDay()]}</small><b>${d.getDate()}</b><i>${L.length ? `<em class="${open ? 'o' : 'd'}">${L.length}</em>` : ''}</i></button>`; }).join('');
   const L = by[sIso] || [], n = k => L.filter(x => x.st === k).length;
-  const list = L.length ? L.map(x => `<button type="button" class="pmwc ${x.st}" data-pm="${esc(x.id)}"><span><b>${esc(x.o.MachineID)}</b><small>PM ${esc(x.theme)} · ${esc(x.o.FactoryID || '')}${x.stop ? ' · หยุดเครื่อง' : ''}</small></span><span class="pst ${x.st}">${PM_ST[x.st]}</span></button>`).join('')
+  const list = L.length ? L.map(x => `<button type="button" class="pmwc ${pmCls(x)}" data-pm="${esc(x.id)}"><span><b>${esc(x.o.MachineID)}</b><small>PM ${esc(x.theme)} · ${esc(x.o.FactoryID || '')}${x.stop ? ' · หยุดเครื่อง' : ''}</small></span><span class="pst ${pmCls(x)}">${pmLbl(x)}</span></button>`).join('')
     : '<div class="pmempty">ไม่มีงาน PM วันนี้<br><small>ปัดซ้าย–ขวาที่รายการเพื่อดูวันอื่น</small></div>';
   const chips = L.length ? `<div class="pmwchips"><span>ทั้งหมด ${L.length}</span>${n('late') + n('todo') ? `<span class="o">ยังไม่ทำ ${n('late') + n('todo')}</span>` : ''}${n('review') ? `<span class="r">รออนุมัติ ${n('review')}</span>` : ''}${n('done') ? `<span class="d">เสร็จ ${n('done')}</span>` : ''}</div>` : '';
   const wrongYear = sel.getFullYear() !== pmv.year ? `<p class="pmnone">กำลังโหลดแผนปี ${sel.getFullYear()}…</p>` : '';
   // jobs with no day yet (this month, and late ones): one tap books them on the day picked
   const none = pmBase(true).filter(x => !x.plan && (x.st === 'late' || (x.st === 'todo' && x.m === sel.getMonth() + 1 && x.y === sel.getFullYear())))
     .sort((a, b) => (a.st === 'late' ? 0 : 1) - (b.st === 'late' ? 0 : 1) || a.m - b.m || natural(a.o.MachineID, b.o.MachineID));
-  const book = none.length ? `<p class="pmwday pmwnone">ยังไม่นัดวัน · ${none.length} งาน</p><div class="pmwl2">${none.map(x => `<div class="pmwc ${x.st}"><button type="button" class="pmwo" data-pm="${esc(x.id)}"><b>${esc(x.o.MachineID)}</b><small>PM ${esc(x.theme)} · ${x.st === 'late' ? 'ของ ' + esc(MON3[x.m - 1] || '') + ' · เลยกำหนด' : esc(x.o.FactoryID || '')}</small></button>${role() === 'customer' ? '' : `<button type="button" class="pmwq" data-pmqs="${esc(x.id)}">นัด ${sel.getDate()} ${MON3[sel.getMonth()]}</button>`}</div>`).join('')}</div>` : '';
+  const book = none.length ? `<p class="pmwday pmwnone">ยังไม่นัดวัน · ${none.length} งาน</p><div class="pmwl2">${none.map(x => `<div class="pmwc ${pmCls(x)}"><button type="button" class="pmwo" data-pm="${esc(x.id)}"><b>${esc(x.o.MachineID)}</b><small>PM ${esc(x.theme)} · ${x.st === 'late' ? 'ของ ' + esc(MON3[x.m - 1] || '') + ' · เลยกำหนด' : esc(x.o.FactoryID || '')}</small></button>${role() === 'customer' ? '' : `<button type="button" class="pmwq" data-pmqs="${esc(x.id)}">นัด ${sel.getDate()} ${MON3[sel.getMonth()]}</button>`}</div>`).join('')}</div>` : '';
   return `<div class="pmwk"><div class="pmwh"><button type="button" data-pmwk="-7" aria-label="สัปดาห์ก่อน">‹</button><b>${MON3[sel.getMonth()]} ${sel.getFullYear()}</b><button type="button" data-pmwk="7" aria-label="สัปดาห์ถัดไป">›</button>${sIso === tIso ? '' : '<button type="button" class="tdy" data-pmwk="0">วันนี้</button>'}</div>
     <div class="pmws">${strip}</div>
     <p class="pmwday">${PM_DOW[sel.getDay()]} ${esc(dShort(sel))}${sIso === tIso ? ' · วันนี้' : ''}</p>${wrongYear}${chips}<div class="pmwl">${list}</div>${book}</div>`;
@@ -4990,7 +4995,7 @@ function renderPM() {
   const any = pmv.f.pic || pmv.f.theme || pmv.f.loc || pmv.f.mc || pmv.st || pmv.day || pmv.q;
   const bar = `<label>ปี<select data-pmf="year">${years.map(y => `<option${+y === pmv.year ? ' selected' : ''}>${y}</option>`).join('')}</select></label>`
     + `<label>เดือน<select data-pmf="month" class="${pmv.month ? 'on' : ''}"><option value="0">ทุกเดือน</option>${MON3.map((m, i) => `<option value="${i + 1}"${pmv.month === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select></label>`
-    + sel('st', 'สถานะ', 'ทั้งหมด', ['todo', 'late', 'review', 'done'].map(k => `<option value="${k}"${pmv.st === k ? ' selected' : ''}>${PM_ST[k]}</option>`).join(''), pmv.st)
+    + sel('st', 'สถานะ', 'ทั้งหมด', ['todo', 'late', 'insp', 'review', 'done'].map(k => `<option value="${k}"${pmv.st === k ? ' selected' : ''}>${PM_ST[k]}</option>`).join(''), pmv.st)
     + (isEngR() ? sel('pic', 'PIC', 'ทุกคน', opts(items.map(x => x.pic), pmv.f.pic), pmv.f.pic) : '')
     + sel('theme', 'ประเภท PM', 'ทั้งหมด', opts(items.map(x => x.theme), pmv.f.theme), pmv.f.theme)
     + sel('loc', 'Location', 'ทุกโรงงาน', opts(items.map(x => x.o.FactoryID), pmv.f.loc), pmv.f.loc)
@@ -5067,7 +5072,7 @@ function pmMonitor() {
       <button type="button" class="btn pmdel" data-pmbulk="delete"${n ? '' : ' disabled'}>ลบ</button></div>`;
   const table = list.length ? `<div class="pmtbl"><table class="pmmt"><thead><tr><th><input type="checkbox" data-pmselall aria-label="เลือกทั้งหมด"${n && n === list.length ? ' checked' : ''}></th><th>เครื่อง</th><th>ประเภท · code</th><th>PM</th><th>เดือน</th><th>วันนัด</th><th>PIC</th><th>โรงงาน</th><th>สถานะ</th></tr></thead><tbody>${shown.map(x => `<tr${M.sel.has(x.id) ? ' class="on"' : ''}>
       <td><input type="checkbox" data-pmsel="${esc(x.id)}" aria-label="เลือก ${esc(x.o.MachineID)}"${M.sel.has(x.id) ? ' checked' : ''}></td><td><button type="button" class="lnk" data-pm="${esc(x.id)}">${esc(x.o.MachineID)}</button></td><td class="tc">${esc(x.o.MachineType || '—')} · <span class="${pmBadCode(x) ? 'pmbad' : ''}">${esc(x.o.MachineCode || 'ไม่มี code')}</span>${pmForm(x) ? '' : '<br><span class="pmwarn">ไม่มีฟอร์ม Inspection</span>'}</td><td>${esc(x.theme)}</td><td>${MON3[x.m - 1] || ''}</td><td>${x.plan ? dShort(x.plan) : '<span class="pmnone">—</span>'}</td>
-      <td>${esc(x.pic) || '<span class="pmwarn">ไม่มี</span>'}</td><td>${esc(x.o.FactoryID)}</td><td><span class="pst ${x.st}">${PM_ST[x.st]}</span></td></tr>`).join('')}</tbody></table></div>${list.length > shown.length ? `<p class="pmnone">แสดง ${shown.length} จาก ${list.length} งาน · ใช้ตัวกรองด้านบนเพื่อให้แคบลง</p>` : ''}`
+      <td>${esc(x.pic) || '<span class="pmwarn">ไม่มี</span>'}</td><td>${esc(x.o.FactoryID)}</td><td><span class="pst ${pmCls(x)}">${pmLbl(x)}</span></td></tr>`).join('')}</tbody></table></div>${list.length > shown.length ? `<p class="pmnone">แสดง ${shown.length} จาก ${list.length} งาน · ใช้ตัวกรองด้านบนเพื่อให้แคบลง</p>` : ''}`
     : '<div class="pmempty">ไม่มีงานในกลุ่มนี้</div>';
   return `<div class="pmmon">
     <div class="pmmcs">${cards}</div>
@@ -5100,21 +5105,21 @@ function pmListHtml() {
   const back = role() === 'technician' && phoneMQ.matches ? '<button type="button" class="pmme-all" style="margin-top:0" data-pmall="">‹ กลับไปงาน PM ของฉัน</button>' : '';
   const dayNote = back + (pmv.day ? `<p class="pmnodate">${pmv.day === 'none' ? 'งานที่ยังไม่นัดวัน' : 'งานวันที่ ' + esc(dShort(dateOf(pmv.day)))} · ${list.length} งาน <button type="button" data-pmday="">ดูทุกวัน</button></p>` : '');
   if (!list.length) return dayNote + '<div class="pmempty">ไม่มีงาน PM ที่ตรงกับตัวกรอง</div>';
-  const rows = list.slice(0, pmv.shown).map(x => `<button type="button" class="pmrow ${x.st}" data-pm="${esc(x.id)}">
+  const rows = list.slice(0, pmv.shown).map(x => `<button type="button" class="pmrow ${pmCls(x)}" data-pm="${esc(x.id)}">
       <span class="m"><b>${esc(x.o.MachineID)}${x.stop ? '<span class="pmmc">หยุดเครื่อง</span>' : ''}</b><small>${esc([x.o.MachineType, x.o.FactoryID].filter(Boolean).join(' · '))}</small></span>
       <span class="th hide-s">PM ${esc(x.theme)}<span class="sub2">${esc(x.pic) || 'ยังไม่มี PIC'}</span></span>
       <span class="dt hide-s">${x.day ? esc(dShort(x.day)) : esc(MON3[x.m - 1] || '') + ' · ยังไม่นัด'}</span>
       <span class="hide-s">${esc(x.o.Owner && /vendor/i.test(x.o.Owner) ? 'Vendor' : 'ทีมช่าง')}</span>
-      <span><span class="pst ${x.st}">${PM_ST[x.st]}</span></span>
+      <span><span class="pst ${pmCls(x)}">${pmLbl(x)}</span></span>
     </button>`).join('');
   return dayNote + `<div class="pmlist">${rows}</div>` + (list.length > pmv.shown ? `<button type="button" class="pmmore" data-pmmore>แสดงเพิ่ม (อีก ${list.length - pmv.shown} งาน)</button>` : '');
 }
 // calendar like AppSheet: Day / Week / Month around pmv.cal.date, Sunday first; a job sits on its plan date (or the day it was done)
 const PM_DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
-const pmBar = x => `<button type="button" class="bar ${x.st}" data-pm="${esc(x.id)}" title="${esc(x.o.MachineID + ' ' + x.o.JobTheme + ' · ' + PM_ST[x.st])}">${esc(x.o.MachineID + ' ' + x.o.JobTheme)}</button>`;
+const pmBar = x => `<button type="button" class="bar ${pmCls(x)}" data-pm="${esc(x.id)}" title="${esc(x.o.MachineID + ' ' + x.o.JobTheme + ' · ' + pmLbl(x))}">${esc(x.o.MachineID + ' ' + x.o.JobTheme)}</button>`;
 function pmByDay() {
   const by = {}, ORD = { late: 0, todo: 1, review: 2, done: 3 };
-  pmBase(true).forEach(x => { if (x.day && (!pmv.st || x.st === pmv.st)) (by[isoDay(x.day)] = by[isoDay(x.day)] || []).push(x); });
+  pmBase(true).forEach(x => { if (x.day && (!pmv.st || pmStIs(x, pmv.st))) (by[isoDay(x.day)] = by[isoDay(x.day)] || []).push(x); });
   Object.values(by).forEach(L => L.sort((a, b) => ORD[a.st] - ORD[b.st] || natural(a.o.MachineID, b.o.MachineID)));
   return by;
 }
@@ -5130,7 +5135,7 @@ function pmCalendar() {
   const nd = noDate ? `<p class="pmnodate">เดือนนี้ยังไม่นัดวัน ${noDate} งาน <button type="button" data-pmday="none">ดูรายการ</button></p>` : '';
   if (c.mode === 'day') {
     const L = by[isoDay(a)] || [];
-    return head + (L.length ? `<div class="pmlist">${L.map(x => `<button type="button" class="pmrow ${x.st}" data-pm="${esc(x.id)}"><span class="m"><b>${esc(x.o.MachineID)}${x.stop ? '<span class="pmmc">หยุดเครื่อง</span>' : ''}</b><small>${esc([x.o.MachineType, x.o.FactoryID].filter(Boolean).join(' · '))}</small></span><span class="th hide-s">${esc(x.o.JobTheme)}<span class="sub2">${esc(x.pic) || 'ยังไม่มี PIC'}</span></span><span class="dt hide-s">${esc(dShort(x.day))}</span><span class="hide-s">${/vendor/i.test(x.o.Owner) ? 'Vendor' : 'ทีมช่าง'}</span><span><span class="pst ${x.st}">${PM_ST[x.st]}</span></span></button>`).join('')}</div>` : '<div class="pmempty">ไม่มีงาน PM วันนี้</div>') + nd + legend;
+    return head + (L.length ? `<div class="pmlist">${L.map(x => `<button type="button" class="pmrow ${pmCls(x)}" data-pm="${esc(x.id)}"><span class="m"><b>${esc(x.o.MachineID)}${x.stop ? '<span class="pmmc">หยุดเครื่อง</span>' : ''}</b><small>${esc([x.o.MachineType, x.o.FactoryID].filter(Boolean).join(' · '))}</small></span><span class="th hide-s">${esc(x.o.JobTheme)}<span class="sub2">${esc(x.pic) || 'ยังไม่มี PIC'}</span></span><span class="dt hide-s">${esc(dShort(x.day))}</span><span class="hide-s">${/vendor/i.test(x.o.Owner) ? 'Vendor' : 'ทีมช่าง'}</span><span><span class="pst ${pmCls(x)}">${pmLbl(x)}</span></span></button>`).join('')}</div>` : '<div class="pmempty">ไม่มีงาน PM วันนี้</div>') + nd + legend;
   }
   if (c.mode === 'week') {
     const s = new Date(a.getFullYear(), a.getMonth(), a.getDate() - a.getDay());
@@ -5349,7 +5354,7 @@ function openPM(id) {
     f += `<div class="pmsec pm-done${fm ? ' pm-hasform' : ''}"><h3>แนบไฟล์และรูป</h3>
         <div class="full"><label class="abtn"><svg class="ico-inline"><use href="#i-cam"/></svg>แนบไฟล์หรือรูป (PDF หรือรูป ไม่บังคับ สูงสุด ${CONFIG.MAX_PHOTOS} ไฟล์)<input type="file" id="pmFiles" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden></label><div class="pmflist" id="pmFileList"></div></div>
         <label class="full">หมายเหตุ<textarea name="remark" rows="2" maxlength="2000" placeholder="ไม่บังคับ เช่น เกจวัดอุณหภูมิเสีย">${esc(o.Remark && !/^ส่งกลับ:/.test(o.Remark) ? o.Remark : '')}</textarea></label>
-        <div class="btns"><button type="button" class="btn solid" data-pmdo="submit">ส่งให้วิศวะอนุมัติ</button>${CONFIG.PM_ONLY ? "" : '<button type="button" class="btn" data-pmdo="report">พบปัญหา · แจ้งซ่อม</button>'}</div></div>`;
+        <div class="btns"><button type="button" class="btn solid" data-pmdo="submit">ส่งให้วิศวะอนุมัติ</button><button type="button" class="btn insp${x.wi ? ' off' : ''}" data-pmdo="wait">${x.wi ? 'ยกเลิกรอ INSPECTION' : 'รอ INSPECTION'}</button>${CONFIG.PM_ONLY ? "" : '<button type="button" class="btn" data-pmdo="report">พบปัญหา · แจ้งซ่อม</button>'}</div></div>`;
   }
   // sent but not approved yet: the technician can still correct the Inspection results (the job stays waiting for approval)
   if (tech && x.st === 'review') {
@@ -5378,7 +5383,7 @@ function openPM(id) {
         <div class="btns"><button type="button" class="btn" data-pmdo="edit">บันทึกการแก้ไข</button></div></div></div>`;
   }
   $('pmDlgTitle').textContent = o.MachineID + ' · PM ' + x.theme;
-  $('pmDlgSub').innerHTML = `${esc([o.MachineType, o.FactoryID].filter(Boolean).join(' · '))} · <span class="pst ${x.st}">${PM_ST[x.st]}</span>`;
+  $('pmDlgSub').innerHTML = `${esc([o.MachineType, o.FactoryID].filter(Boolean).join(' · '))} · <span class="pst ${pmCls(x)}">${pmLbl(x)}</span>`;
   $('pmDlgBody').innerHTML = f;
   $('pmMsg').textContent = '';
   $('pmDlg').dataset.id = id;
@@ -5470,7 +5475,8 @@ async function pmDo(op) {
     put('rqProblem', 'พบระหว่าง PM ' + x.theme + (v('remark') ? ': ' + v('remark') : ''));
     cbClose(); scrollTo(0, 0); return;
   }
-  const p = { op: { schedule: 'pmSchedule', submit: 'pmSubmit', approve: 'pmApprove', sendBack: 'pmSendBack', edit: 'pmEdit', pic: 'pmPic', del: 'pmDelete' }[op], id, year: pmv.year };
+  const p = { op: { schedule: 'pmSchedule', submit: 'pmSubmit', approve: 'pmApprove', sendBack: 'pmSendBack', edit: 'pmEdit', pic: 'pmPic', del: 'pmDelete', wait: 'pmWaitInsp' }[op], id, year: pmv.year };
+  if (op === 'wait') p.on = !x.wi;
   if (op === 'pic') { p.pic = v('mPIC'); if (!p.pic) return msg('เลือกช่างที่จะย้ายไปให้'); }
   if (op === 'del') {
     const why = prompt('ลบงาน PM ' + x.o.MachineID + ' · ' + x.theme + ' (' + (MON3[x.m - 1] || '') + ' ' + x.o.PlanYear + ')\nกรุณาบอกเหตุผลที่ลบ (ลบแล้วงานหายจากแผน):');
@@ -5500,7 +5506,8 @@ async function pmDo(op) {
   msg(p.files && p.files.length ? 'กำลังอัปโหลดไฟล์…' : 'กำลังบันทึก…');
   try {
     const r = await api(p);
-    toast({ schedule: p.date ? 'นัดวันทำ PM ' + dShort(dateOf(p.date)) + ' แล้ว' : 'ยกเลิกวันนัดแล้ว', submit: 'ส่งงาน PM ' + x.o.MachineID + ' ให้วิศวะอนุมัติแล้ว', approve: 'อนุมัติงาน PM แล้ว', sendBack: 'ส่งงาน PM กลับให้ช่างแล้ว', edit: 'แก้ไขแผน PM แล้ว', pic: 'ย้ายงาน ' + x.o.MachineID + ' ให้ ' + p.pic + ' แล้ว', del: 'ลบงาน PM ' + x.o.MachineID + ' แล้ว' }[op]);
+    if (op === 'wait') toast(p.on ? x.o.MachineID + ' · รอ INSPECTION' : 'ยกเลิกรอ INSPECTION แล้ว');
+    else toast({ schedule: p.date ? 'นัดวันทำ PM ' + dShort(dateOf(p.date)) + ' แล้ว' : 'ยกเลิกวันนัดแล้ว', submit: 'ส่งงาน PM ' + x.o.MachineID + ' ให้วิศวะอนุมัติแล้ว', approve: 'อนุมัติงาน PM แล้ว', sendBack: 'ส่งงาน PM กลับให้ช่างแล้ว', edit: 'แก้ไขแผน PM แล้ว', pic: 'ย้ายงาน ' + x.o.MachineID + ' ให้ ' + p.pic + ' แล้ว', del: 'ลบงาน PM ' + x.o.MachineID + ' แล้ว' }[op]);
     pmClose();
     applyPMSaved(r);
   } catch (e) { if (!e.handled) msg(friendly(e)); btns.forEach(b => { b.disabled = false; }); }
@@ -6765,7 +6772,7 @@ async function demoApi(p) {
     let detail = '';
     if (p.op === 'pmSchedule') { if (x.Status === 'COMPLETED') return { error: 'งาน PM นี้เสร็จแล้ว' }; x.PlanDate = dmy(p.date); const dm = String(p.date || '').match(/^(\d{4})-(\d{2})/); if (dm) { x.PlanMonth = PM_MONTHS[+dm[2] - 1]; x.PlanYear = dm[1]; } detail = 'นัดวันทำ PM ' + (p.date || '-'); }
     else if (p.op === 'pmSubmit') {
-      if (x.Status !== 'INCOMPLETED') return { error: x.Status === 'COMPLETED' ? 'งาน PM นี้เสร็จแล้ว' : 'ส่งให้วิศวะอนุมัติไปแล้ว' };
+      if (x.Status !== 'INCOMPLETED' && x.Status !== 'WAIT FOR INSPECTION') return { error: x.Status === 'COMPLETED' ? 'งาน PM นี้เสร็จแล้ว' : 'ส่งให้วิศวะอนุมัติไปแล้ว' };
       if (!p.date) return { error: 'กรุณาใส่วันที่ทำ PM' };
       const shots = (p.files || []).map((_, i) => 'web/' + x.PMID + '_inspection_' + (i + 1));
       Object.assign(x, { Status: 'WAIT FOR APPROVE', ActualDate: dmy(p.date), SubmittedAt: demoNow(), Remark: p.remark || x.Remark, Abnormal: p.abnormal ? '1' : '0' });
@@ -6779,6 +6786,9 @@ async function demoApi(p) {
       if (p.op === 'pmApprove') Object.assign(x, { Status: 'COMPLETED', ApprovedBy: u.name, ApprovedAt: demoNow() });
       else Object.assign(x, { Status: 'INCOMPLETED', Remark: 'ส่งกลับ: ' + p.note });
       detail = p.op;
+    } else if (p.op === 'pmWaitInsp') {
+      if (x.Status === 'COMPLETED' || x.Status === 'WAIT FOR APPROVE') return { error: 'ทำได้เฉพาะงานที่ยังไม่ส่งให้วิศวะ' };
+      x.Status = p.on ? 'WAIT FOR INSPECTION' : 'INCOMPLETED'; detail = p.on ? 'รอ INSPECTION' : 'ยกเลิกรอ INSPECTION';
     } else if (p.op === 'pmPic') {
       if (x.Status === 'COMPLETED') return { error: 'งาน PM นี้เสร็จแล้ว' };
       if (!p.pic) return { error: 'กรุณาเลือกช่างจากรายชื่อ' };

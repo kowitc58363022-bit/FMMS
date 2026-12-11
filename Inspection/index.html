@@ -234,6 +234,11 @@
     /* Choice rows (daily ปกติ/ผิดปกติ, plate arrangement) */
     .seg.verdict input:checked + span.ok { background: var(--ok-tint); color: var(--ok); box-shadow: none; }
     .seg.verdict input:checked + span.ng { background: var(--ng-tint); color: var(--ng); box-shadow: none; }
+    .seg.verdict input:checked + span.watch { background: var(--watch-tint); color: var(--watch); box-shadow: none; }
+    /* quick notes under an item whose after-work value fails (PM sheets): shown only then */
+    .mchips { display: none; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .item[data-need] .mchips { display: flex; }
+    .mchips .chip { min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--fill); font: inherit; font-size: var(--fs-2); color: var(--label); }
 
     /* ---------- Diagrams from the paper sheet ---------- */
     .fig { display: block; width: 100%; margin-top: 12px; padding: 0; border-radius: 10px; overflow: hidden; background: #FFFFFF; border: 0.5px solid var(--sep); text-align: left; }
@@ -770,6 +775,22 @@
     return worst;
   }
   const pillHtml = (st) => st ? `${VERDICT[st].g} ${VERDICT[st].w}` : '';
+  // PM sheets: an item whose after-work value (or its only value) fails needs a note; a failing before-work value
+  // does not (that is why the PM is done). Keys of before-work cells: b, b_RS…, b11… (grid), b_avg
+  const isPre = (item, k) => k === 'b' || /^b_/.test(k) || (item.type === 'grid' && /^b\d/.test(k));
+  function needsNote(item, vals, h) {
+    if (!form || form.kind !== 'pm') return false;
+    if (item.type === 'ok') return vals.v === 'ผิดปกติ';
+    return cellsOf(item, h).some(c => !isPre(item, c.k) && judge(item, c.k, vals[c.k], vals, h) === 'ng')
+      || computed(item, vals, h, S ? S.v : {}).some(c => c.st === 'ng' && !isPre(item, c.k));
+  }
+  const MN_PH = 'หมายเหตุ (ไม่บังคับ) เช่น ไม่ได้วัดเพราะ…', MN_NEED = 'จำเป็น: ค่าหลังทำงานไม่ผ่านเกณฑ์ บอกเหตุผล / สิ่งที่ทำ';
+  const MN_CHIPS = ['ปรับตั้งแล้ว', 'แจ้งซ่อมแล้ว', 'รออะไหล่', 'ค่าตามสภาพโหลด'];
+  // machine condition after the PM (required on PM sheets); watch / stop also need a comment
+  const COND = [['ok', '✓ ใช้งานต่อได้', 'ok'], ['watch', 'เฝ้าระวัง', 'watch'], ['stop', '✕ หยุดใช้งาน', 'ng']];
+  const condText = (h) => { const c = COND.find(x => x[0] === (h && h.cond)); return c ? 'สภาพเครื่อง: ' + c[1].replace(/^[✓✕] /, '') : ''; };
+  const fullComment = (h) => [condText(h), h && h.comment].filter(Boolean).join(' · ');
+  const cmtPh = (h) => h.cond === 'watch' || h.cond === 'stop' ? 'จำเป็น: อาการ / สิ่งที่ต้องเฝ้าระวัง / Alarm code' : 'ความเห็น / Alarm code (ไม่บังคับ)';
 
   // =====================================================================
   // State
@@ -786,7 +807,7 @@
     return {
       h: { machine: '', factory: last.factory || '', date: todayIso(), time: nowHm(), subtype: f.subtypes && f.subtypes.length === 1 ? f.subtypes[0] : '',
            job: f.kind === 'daily' ? 'daily' : '', period: '', models: {}, panel: '', phase: '3', vclass: '', refr: '', vpModel: '',
-           pumpState: '', valveState: '', inspector: last.inspector || '', comment: '' },
+           pumpState: '', valveState: '', inspector: last.inspector || '', comment: '', cond: '' },
       v: {}, mn: {}, t: {}, tn: {}, rr: {}, autoWhy: ''
     };
   }
@@ -1038,8 +1059,10 @@
     const calcHtml = calc.length ? `<div class="calc" data-calc="${esc(item.id)}">${calcInner(calc)}</div>` : '';
     const extra = item.type === 'dosing' ? '<p class="hint">จับเวลา 2 ครั้งต่อปริมาณ · Avg. Dosing = ปริมาณ ÷ เวลาเฉลี่ย × 60</p>'
       : item.type === 'vunb' ? '<p class="hint">ใช้แรงดัน RS / ST / RT ของข้อ 1.1 (ค่าหลังทำงาน ถ้าไม่มีใช้ค่าก่อน) · Temp inc = 2 × Vunb² ตามกราฟในฟอร์ม</p>' : '';
-    return `<div class="item${needed ? '' : ' off'}" data-item="${esc(item.id)}" data-st="${st}">${head}${figHtml(item, vals)}${body}${calcHtml}${extra}${item.ref ? REF_HTML[item.ref]() : ''}
-      <textarea class="note mnote" data-mn="${esc(item.id)}" rows="1" maxlength="500" placeholder="หมายเหตุ (ไม่บังคับ) เช่น ไม่ได้วัดเพราะ…" aria-label="หมายเหตุข้อ ${esc(item.id)}">${esc((S.mn || {})[item.id] || '')}</textarea></div>`;
+    const need = needsNote(item, vals, h);
+    return `<div class="item${needed ? '' : ' off'}" data-item="${esc(item.id)}" data-st="${st}"${need ? ' data-need="1"' : ''}>${head}${figHtml(item, vals)}${body}${calcHtml}${extra}${item.ref ? REF_HTML[item.ref]() : ''}
+      <textarea class="note mnote" data-mn="${esc(item.id)}" rows="1" maxlength="500" placeholder="${need ? MN_NEED : MN_PH}" aria-label="หมายเหตุข้อ ${esc(item.id)}">${esc((S.mn || {})[item.id] || '')}</textarea>
+      ${form.kind === 'pm' ? `<div class="mchips">${MN_CHIPS.map(t => `<button type="button" class="chip" data-mchip="${esc(item.id)}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`;
   }
 
   // First item that uses a diagram shows it; later items get a one-line link to the same picture
@@ -1155,7 +1178,7 @@
       html += rrHtml();
     }
     html += `<section class="group" data-sec="หมายเหตุ"><h2 class="group-h">${form.kind === 'daily' ? 'หมายเหตุ (M/C Stop / Unload)' : 'Other Comment / Alarm Code'}</h2>
-      <div class="card"><textarea class="note" style="margin:0;border-radius:var(--r);background:var(--card)" data-h="comment" maxlength="500" placeholder="ไม่บังคับ" aria-label="หมายเหตุ">${esc(h.comment)}</textarea></div></section>
+      <div class="card">${form.kind === 'pm' ? `<div class="stack" data-need="cond"><span class="stack-label">สภาพเครื่องหลังตรวจ (จำเป็น)</span>${segHtml('h_cond', COND, h.cond, 'verdict')}</div>` : ''}<textarea class="note" style="margin:0;border-radius:var(--r);background:var(--card)" data-h="comment" maxlength="500" placeholder="${form.kind === 'pm' ? cmtPh(h) : 'ไม่บังคับ'}" aria-label="หมายเหตุ">${esc(h.comment)}</textarea></div></section>
       <div id="formErr" class="banner" role="alert" hidden></div>
       <button type="button" class="btn-block reset" id="resetForm">ล้างค่าที่กรอกทั้งหมด</button>`;
     $('app').innerHTML = html;
@@ -1240,7 +1263,12 @@
     const pill = document.querySelector(`[data-pill="${CSS.escape(item.id)}"]`);
     if (pill) { pill.className = `pill ${st}`; pill.textContent = pillHtml(st); }
     const wrap = document.querySelector(`[data-item="${CSS.escape(item.id)}"]`);
-    if (wrap) wrap.dataset.st = st;
+    if (wrap) {
+      wrap.dataset.st = st;
+      const need = needsNote(item, vals, S.h), mn = wrap.querySelector('[data-mn]');
+      if (need) wrap.dataset.need = '1'; else delete wrap.dataset.need;
+      if (mn) { mn.placeholder = need ? MN_NEED : MN_PH; if (!need) mn.classList.remove('is-invalid'); }
+    }
     if (item.fig && FIGS[item.fig].boxes) {
       document.querySelectorAll(`.fig[data-fig="${item.fig}"] .fig-val`).forEach(el => { el.textContent = vals[el.dataset.fk] || ''; });
     }
@@ -1257,6 +1285,7 @@
     } else if (el.dataset.h) {
       S.h[el.dataset.h] = el.value;
       const row = el.closest('.row'); if (row) row.classList.remove('is-invalid');
+      el.classList.remove('is-invalid');
       if (el.dataset.h === 'machine' && e.type === 'change') { const a = recallMachine(), b = autoPeriod(); if (a || b) renderForm(); }
       else if (RERENDER_H.includes(el.dataset.h) && e.type === 'change') renderForm();
     } else if (el.dataset.rr) {
@@ -1266,6 +1295,7 @@
       S.h.models[el.dataset.hm] = el.value;
     } else if (el.dataset.mn) {
       (S.mn = S.mn || {})[el.dataset.mn] = el.value;
+      el.classList.remove('is-invalid');
     } else if (el.dataset.tn) {
       S.tn[el.dataset.tn] = el.value;
       el.classList.remove('is-invalid');
@@ -1273,9 +1303,15 @@
       if (el.name.startsWith('h_')) {
         const key = el.name.slice(2);
         S.h[key] = el.value;
-        if (key === 'job' && el.value !== 'pm') S.h.period = '';
-        if (key === 'job' || key === 'period') S.autoWhy = '';   // the inspector's own pick wins
-        renderForm();
+        if (key === 'cond') {
+          el.closest('.stack').classList.remove('is-invalid');
+          const ta = document.querySelector('[data-h="comment"]');
+          if (ta) { ta.placeholder = cmtPh(S.h); if (el.value === 'ok') ta.classList.remove('is-invalid'); }
+        } else {
+          if (key === 'job' && el.value !== 'pm') S.h.period = '';
+          if (key === 'job' || key === 'period') S.autoWhy = '';   // the inspector's own pick wins
+          renderForm();
+        }
       } else if (el.name.startsWith('c_')) {
         const id = el.name.slice(2);
         (S.v[id] = S.v[id] || {}).v = el.value;
@@ -1302,7 +1338,7 @@
   }
 
   // ---------- Save ----------
-  function save(force) {
+  function save(force, okCond) {
     const h = S.h, errs = [];
     document.querySelectorAll('.is-invalid').forEach(x => x.classList.remove('is-invalid'));
     const bad = (sel, msg) => { const el = document.querySelector(sel); if (el) (el.closest('.row, .stack') || el).classList.add('is-invalid'); errs.push(msg); };
@@ -1322,6 +1358,14 @@
       errs.push(`เหตุผลของข้อที่ไม่เสร็จ/ไม่ได้ทำ (${noReason.map(t => t.id).join(', ')})`);
       noReason.forEach(t => document.querySelector(`[data-tn="${CSS.escape(t.id)}"]`)?.classList.add('is-invalid'));
     }
+    const fails = form.kind === 'pm' ? form.m.filter(i => isNeeded(form, i, h) && needsNote(i, S.v[i.id] || {}, h)) : [];
+    const noNote = fails.filter(i => !String((S.mn || {})[i.id] || '').trim());
+    if (noNote.length) {
+      errs.push(`หมายเหตุของข้อที่ค่าหลังทำงานไม่ผ่านเกณฑ์ (${noNote.map(i => i.id).join(', ')})`);
+      noNote.forEach(i => document.querySelector(`[data-mn="${CSS.escape(i.id)}"]`)?.classList.add('is-invalid'));
+    }
+    if (form.kind === 'pm' && !h.cond) bad('[data-need="cond"]', 'สภาพเครื่องหลังตรวจ');
+    else if (form.kind === 'pm' && h.cond !== 'ok' && !String(h.comment || '').trim()) bad('[data-h="comment"]', 'ความเห็น / Alarm code ของเครื่องที่เฝ้าระวังหรือหยุดใช้งาน');
     const errBox = $('formErr');
     if (errs.length) {
       errBox.hidden = false;
@@ -1330,8 +1374,13 @@
       return;
     }
     errBox.hidden = true;
+    if (fails.length && h.cond === 'ok' && !okCond) {
+      confirmSheet({ title: 'ยืนยันว่าเครื่องใช้งานต่อได้?', desc: `มีค่าหลังทำงานไม่ผ่านเกณฑ์ ${fails.length} ข้อ (${fails.map(i => i.id).join(', ')}) แต่เลือกสภาพเครื่องว่า "ใช้งานต่อได้"`,
+        ok: 'ยืนยัน ใช้งานต่อได้', back: 'กลับไปแก้', onOk: () => save(force, true), onBack: () => scrollToEl(document.querySelector('[data-need="cond"]')) });
+      return;
+    }
     const empty = r.total - r.filled;
-    if (empty > 0 && !force) { askEmpty(empty); return; }
+    if (empty > 0 && !force) { askEmpty(empty, okCond); return; }
     commit(r);
   }
 
@@ -1363,9 +1412,9 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 3000);
   }
 
-  function askEmpty(n) {
+  function askEmpty(n, okCond) {
     confirmSheet({ title: `ยังมีช่องว่าง ${n} ช่อง`, desc: 'ข้อที่เขียนว่า "ถ้ามี" เว้นว่างได้ ช่องว่างจะไม่ถูกนับเป็นนอกเกณฑ์',
-      ok: 'บันทึกผลตามนี้', back: 'กลับไปกรอกต่อ', onOk: () => save(true), onBack: () => jump('empty') });
+      ok: 'บันทึกผลตามนี้', back: 'กลับไปกรอกต่อ', onOk: () => save(true, okCond), onBack: () => jump('empty') });
   }
 
   // Reset: clears this form back to blank; factory and inspector stay so the next entry starts quicker
@@ -1466,7 +1515,7 @@
     say('', 'กำลังส่งผลเข้าแผน PM…');
     try {
       const res = await fetch(PMLINK.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ op: 'pmInspect', token, id: rec.pm, date: rec.h.date, form: rec.form, period: rec.h.period, machine: rec.h.machine, inspector: rec.h.inspector, comment: rec.h.comment, rows: recRows(rec).concat(rrSendRows(rec)), record: JSON.stringify(rec) }) });
+        body: JSON.stringify({ op: 'pmInspect', token, id: rec.pm, date: rec.h.date, form: rec.form, period: rec.h.period, machine: rec.h.machine, inspector: rec.h.inspector, comment: fullComment(rec.h), rows: recRows(rec).concat(rrSendRows(rec)), record: JSON.stringify(rec) }) });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
       markSent(rec.id);
@@ -1556,7 +1605,7 @@
       </div>
       ${findingsHtml(rec) || '<section class="group"><div class="card"><p class="empty">ทุกค่าอยู่ในเกณฑ์ และทำงานครบทุกหัวข้อ</p></div></section>'}
       ${adviceHtml(rec)}
-      ${rec.h.comment ? `<section class="group"><h2 class="group-h">Other Comment / Alarm Code</h2><div class="card"><p class="empty" style="color:var(--label)">${esc(rec.h.comment)}</p></div></section>` : ''}
+      ${fullComment(rec.h) ? `<section class="group"><h2 class="group-h">Other Comment / Alarm Code</h2><div class="card"><p class="empty" style="color:var(--label)">${esc(fullComment(rec.h))}</p></div></section>` : ''}
       <section class="group"><div class="acts" style="display:flex;flex-direction:column;gap:8px">
         <button type="button" class="btn-block secondary" id="pdf">พิมพ์ใบตรวจ / บันทึกเป็น PDF</button>
         <button type="button" class="btn-block secondary" id="editRec">แก้ไขผลตรวจ</button>
@@ -1759,7 +1808,7 @@
 <text x="130" y="170" font-size="10.5" font-weight="700" font-style="italic">Area (A) = Width (W) × Height (H)</text>
 </svg>`, true]);
     // Footer: comment, the scope of each round, signatures, motto
-    const note = [h.comment, ...leftNotes, ...Object.entries(rec.tn || {}).map(([id, n]) => `ข้อ ${id} ${rec.t[id] === 'skip' ? 'ไม่ได้ทำ' : 'ไม่เสร็จ'}: ${n}`)].filter(Boolean).join(' · ');
+    const note = [fullComment(h), ...leftNotes, ...Object.entries(rec.tn || {}).map(([id, n]) => `ข้อ ${id} ${rec.t[id] === 'skip' ? 'ไม่ได้ทำ' : 'ไม่เสร็จ'}: ${n}`)].filter(Boolean).join(' · ');
     // With a single reference card, the comment box sits beside it as a card of the same size (half and half);
     // otherwise it runs full width under the cards
     const besideOne = cards.length === 1;
@@ -1906,21 +1955,21 @@
         Object.entries(vals).forEach(([k, v]) => {
           if (String(v).trim() === '') return;
           const st = item ? (k === 'v' && item.type === 'ok' ? (v === 'ผิดปกติ' ? 'ng' : 'ok') : judge(item, k, v, vals, r.h)) : '';
-          rows.push([...base, id, item ? item.label : '', labels[k] || k, v, ST[st] || '', (r.mn || {})[id] || '', r.h.comment, r.savedAt]);
+          rows.push([...base, id, item ? item.label : '', labels[k] || k, v, ST[st] || '', (r.mn || {})[id] || '', fullComment(r.h), r.savedAt]);
         });
       });
       Object.entries(r.t).forEach(([id, s]) => {
         const task = f && f.t && f.t.find(t => t.id === id);
-        rows.push([...base, id, task ? task.label : '', 'สถานะ', ST[s] || s, '', r.tn[id] || '', r.h.comment, r.savedAt]);
+        rows.push([...base, id, task ? task.label : '', 'สถานะ', ST[s] || s, '', r.tn[id] || '', fullComment(r.h), r.savedAt]);
       });
       Object.entries(r.rr || {}).forEach(([id, v]) => {
         const row = ((RR[r.form] || {}).rows || [])[+id.split('.')[2] - 1];
         const typed = row && row.cells ? row.cells.map(c => `${c.l} ${v[c.k] || '–'}`).join(' / ') : '';
-        rows.push([...base, id, row ? row.l : '', 'Review-Revise (แนะนำ)', [typed, v.val].filter(Boolean).join(' → '), ST[v.st] || (v.r === 'ng' ? 'นอกเกณฑ์' : ''), v.n || '', r.h.comment, r.savedAt]);
+        rows.push([...base, id, row ? row.l : '', 'Review-Revise (แนะนำ)', [typed, v.val].filter(Boolean).join(' → '), ST[v.st] || (v.r === 'ng' ? 'นอกเกณฑ์' : ''), v.n || '', fullComment(r.h), r.savedAt]);
       });
       (r.rv || []).forEach(e => {   // 3.3 list kept by results saved before section 3 became advice-only
         const note = [e.cause && `สาเหตุ: ${e.cause}`, e.act && `แก้ไข: ${e.act}`, e.st === 'fixed' ? 'แก้แล้ว' : e.st === 'follow' ? 'ติดตามต่อ' : ''].filter(Boolean).join(' · ');
-        rows.push([...base, e.id, e.label, 'Revise 3.3', e.detail, ST[e.kind] || '', note, r.h.comment, r.savedAt]);
+        rows.push([...base, e.id, e.label, 'Revise 3.3', e.detail, ST[e.kind] || '', note, fullComment(r.h), r.savedAt]);
       });
     });
     const csv = '﻿' + [head, ...rows].map(row => row.map(cell).join(',')).join('\r\n');
@@ -1980,6 +2029,14 @@
       inp.value = inp.value.startsWith('-') ? inp.value.slice(1) : '-' + inp.value;
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       inp.focus();
+      return;
+    }
+    const ch = e.target.closest('[data-mchip]');
+    if (ch) {
+      const ta = document.querySelector(`[data-mn="${CSS.escape(ch.dataset.mchip)}"]`), t = ch.textContent, cur = ta.value.trim();
+      ta.value = cur ? cur + ' · ' + t : t;
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      ta.focus();
       return;
     }
     if (e.target.id === 'resetForm') askReset();

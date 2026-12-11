@@ -5786,7 +5786,8 @@ const M = () => state.meta || {};
 const ST = () => M().status || { new: 'WaitingEngineer', work: 'On Process', review: 'WaitingReview', done: 'Complete' };
 const isWork = s => (M().workStatuses || ['On Process', 'Overdue']).some(x => norm(x) === norm(s));
 // who may change the job's due date: an engineer / admin until the job is closed, the technician until it is sent for review
-const canJobDue = (s, tech) => isEngR() ? !isDone(s) : role() === 'technician' && samePerson(tech, state.user.name) && (isWork(s) || norm(s) === norm(ST().new));
+// not before the technician has pressed รับงาน (WaitingEngineer)
+const canJobDue = (s, tech) => norm(s) !== norm(ST().new) && (isEngR() ? !isDone(s) : role() === 'technician' && samePerson(tech, state.user.name) && isWork(s));
 // who may correct / delete an action: an engineer / admin, the technician while the job is being worked on
 const canFixAction = s => isEngR() ? !isDone(s) : role() === 'technician' && isWork(s);
 
@@ -6885,7 +6886,7 @@ async function demoApi(p) {
       log(r.JobID, 'actionDelete', (u.role === 'technician' ? 'ช่างลบ Action ' : u.role === 'admin' ? 'แอดมินลบ Action ' : 'วิศวะลบ Action ') + a.id + ' · ' + a.detail + ' (' + [['ประเภท', a.type], ['PIC', a.pic], ['PIC อื่น', a.picOther], ['Due', a.due], ['เสร็จ', a.finish], ['Cost', a.cost], ['หมายเหตุ', a.remark]].filter(p => p[1]).map(p => p.join(' ')).join(' · ') + ')' + (note ? ' · เหตุผล: ' + note : ''), a.photos || []);
     }
   } else if (p.op === 'jobDue') {
-    err = need(['engineer', 'technician']) || (u.role === 'technician' && !sameName(r.AssignedEmployeeID, u.name) && 'ช่างแก้กำหนดเสร็จได้เฉพาะงานที่ตัวเองรับแล้ว') || (u.role === 'technician' ? !(isWork(st) || st === S.new) && 'ช่างแก้กำหนดเสร็จได้เฉพาะงานที่ยังไม่ส่งให้วิศวะตรวจ' : isDone(st) && 'งานนี้ปิดแล้ว')
+    err = need(['engineer', 'technician']) || (st === S.new && 'แก้กำหนดเสร็จได้หลังช่างกดรับงานแล้ว') || (u.role === 'technician' && !sameName(r.AssignedEmployeeID, u.name) && 'ช่างแก้กำหนดเสร็จได้เฉพาะงานที่ตัวเองรับแล้ว') || (u.role === 'technician' ? !(isWork(st) || st === S.new) && 'ช่างแก้กำหนดเสร็จได้เฉพาะงานที่ยังไม่ส่งให้วิศวะตรวจ' : isDone(st) && 'งานนี้ปิดแล้ว')
       || (!/^\d{4}-\d{2}-\d{2}$/.test(p.due || '') && 'กรุณาใส่กำหนดเสร็จ') || (p.due < isoDay(new Date()) && 'กำหนดเสร็จต้องไม่ก่อนวันนี้');
     if (!err) {
       const before = String(r.DueDateTime || '').split(' ')[0];

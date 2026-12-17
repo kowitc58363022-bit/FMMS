@@ -1617,6 +1617,17 @@ body.pm-only .nav a:not(.pmnav),body.pm-only #phoneNav a:not(.pmnav),body.pm-onl
 .pmtbl-w h3 a.lnk{float:right;font-size:13px;font-weight:500}
 .pmbulk{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin:6px 0 10px}.pmbulk label{display:grid;gap:2px;font-size:12.5px;color:var(--muted)}.pmbulk b{align-self:center;margin-right:6px}
 .pmbulk .btn.pmdel{color:#C4141B;border-color:#F3B4B6}
+.pmpickbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:10px 12px;background:#F7F9FD;border:1px solid #D6E0F5;border-radius:12px}
+.pmpickbar.idle{background:none;border:0;padding:0;justify-content:flex-end}
+.pmpickbar label.chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.pmpickbar .cnt{font-size:13.5px;font-weight:700;color:var(--navy);margin-right:auto}
+.pmrow.picking{grid-template-columns:28px minmax(0,1.3fr) minmax(0,1fr) 130px 110px 120px}
+.pmrow.picked{background:#F0F5FF;border-color:var(--navy)}
+.pmrow.pick-off{opacity:.48;cursor:not-allowed}
+.pmpick-chk{width:18px;height:18px;accent-color:var(--navy);pointer-events:none;margin:0}
+.pmbulk-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:130px;overflow:auto;padding:8px 10px;background:#F7F9FD;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.pmbulk-chips span{font-size:12.5px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--ink)}
+@media (max-width:700px){.pmrow.picking{grid-template-columns:28px minmax(0,1fr) auto}}
 @media (max-width:1100px){.pmmcs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #pmAddBtn{margin-left:auto;align-self:center;padding:9px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;border:1px solid}
 .pmtabs .pmaddb{margin-left:8px;background:#E31B23;color:#fff;border-color:#E31B23}.pmtabs .pmaddb:hover,#pmAddBtn:hover{background:#C4141B}
@@ -4820,7 +4831,7 @@ const PM_ST = { done: 'เสร็จแล้ว', review: 'รออนุม
 const pmCls = x => x.st + (x.wi ? ' insp' : ''), pmLbl = x => x.wi ? PM_ST.insp : PM_ST[x.st];
 const pmStIs = (x, k) => k === 'insp' ? x.wi : x.st === k;
 const canPM = () => !!state.user && ['technician', 'engineer', 'admin', 'customer'].includes(role());   // customer: view only, own factories · signed out: role() says customer, so check the user (else the plan page keeps calling op pm with no token and logs the next sign-in out)
-var pmv = { cal: { mode: 'month', date: new Date() }, year: new Date().getFullYear(), month: new Date().getMonth() + 1, tab: 'list', f: { pic: '', theme: '', loc: '', mc: '' }, st: '', q: '', day: '', data: {}, loading: '', err: '', shown: 150, files: [], mineF: 'today' };
+var pmv = { cal: { mode: 'month', date: new Date() }, year: new Date().getFullYear(), month: new Date().getMonth() + 1, tab: 'list', f: { pic: '', theme: '', loc: '', mc: '' }, st: '', q: '', day: '', data: {}, loading: '', err: '', shown: 150, files: [], mineF: 'today', pick: { on: false, sel: new Set() } };
 try { const t = store.get('ct_pmTab'); if (t === 'cal' || t === 'list' || t === 'dash' || t === 'mon') pmv.tab = t; } catch {}
 // "narate.kap@murata.com" → "Narate"; a name stays as it is
 const pmPicName = v => { const s = String(v || '').trim(); if (!s.includes('@')) return s; const f = s.split('@')[0].split(/[._]/)[0]; return f.charAt(0).toUpperCase() + f.slice(1).toLowerCase(); };
@@ -5116,14 +5127,41 @@ function pmListHtml() {
   const back = role() === 'technician' && phoneMQ.matches ? '<button type="button" class="pmme-all" style="margin-top:0" data-pmall="">‹ กลับไปงาน PM ของฉัน</button>' : '';
   const dayNote = back + (pmv.day ? `<p class="pmnodate">${pmv.day === 'none' ? 'งานที่ยังไม่นัดวัน' : 'งานวันที่ ' + esc(dShort(dateOf(pmv.day)))} · ${list.length} งาน <button type="button" data-pmday="">ดูทุกวัน</button></p>` : '');
   if (!list.length) return dayNote + '<div class="pmempty">ไม่มีงาน PM ที่ตรงกับตัวกรอง</div>';
-  const rows = list.slice(0, pmv.shown).map(x => `<button type="button" class="pmrow ${pmCls(x)}" data-pm="${esc(x.id)}">
+  const canPick = role() !== 'customer';
+  const openList = list.filter(x => x.st !== 'done' && x.st !== 'review');
+  const P = pmv.pick;
+  if (!canPick || !openList.length) { P.on = false; P.sel.clear(); }
+  else [...P.sel].forEach(id => { if (!openList.some(x => x.id === id)) P.sel.delete(id); });
+  const pickBar = canPick && openList.length ? (P.on
+    ? `<div class="pmpickbar">
+        <label class="chk"><input type="checkbox" data-pmpickall${P.sel.size && P.sel.size === openList.length ? ' checked' : ''}> เลือกทั้งหมด (${openList.length} งานที่ยังไม่ส่ง)</label>
+        <span class="cnt">เลือกแล้ว ${P.sel.size} งาน</span>
+        <button type="button" class="btn solid" data-pmpickgo${P.sel.size ? '' : ' disabled'}>แนบไฟล์ Inspection &amp; ส่งอนุมัติ (${P.sel.size})</button>
+        <button type="button" class="btn" data-pmpick="off">ยกเลิก</button>
+      </div>`
+    : `<div class="pmpickbar idle"><button type="button" class="btn" data-pmpick="on">☑ เลือกหลายงาน · แนบไฟล์ Inspection</button></div>`) : '';
+  const rows = list.slice(0, pmv.shown).map(x => {
+    const ok = x.st !== 'done' && x.st !== 'review';
+    const picked = P.on && ok && P.sel.has(x.id);
+    if (P.on) {
+      return `<button type="button" class="pmrow picking ${pmCls(x)}${picked ? ' picked' : ''}${ok ? '' : ' pick-off'}" ${ok ? `data-pmpickrow="${esc(x.id)}"` : 'disabled title="งานนี้ส่งแล้วหรือเสร็จแล้ว"'}>
+        <input type="checkbox" class="pmpick-chk" tabindex="-1"${picked ? ' checked' : ''}${ok ? '' : ' disabled'}>
+        <span class="m"><b>${esc(x.o.MachineID)}${x.stop ? '<span class="pmmc">หยุดเครื่อง</span>' : ''}</b><small>${esc([x.o.MachineType, x.o.FactoryID].filter(Boolean).join(' · '))}</small></span>
+        <span class="th hide-s">PM ${esc(x.theme)}<span class="sub2">${esc(x.pic) || 'ยังไม่มี PIC'}</span></span>
+        <span class="dt hide-s">${x.day ? esc(dShort(x.day)) : esc(MON3[x.m - 1] || '') + ' · ยังไม่นัด'}</span>
+        <span class="hide-s">${esc(x.o.Owner && /vendor/i.test(x.o.Owner) ? 'Vendor' : 'ทีมช่าง')}</span>
+        <span><span class="pst ${pmCls(x)}">${pmLbl(x)}</span></span>
+      </button>`;
+    }
+    return `<button type="button" class="pmrow ${pmCls(x)}" data-pm="${esc(x.id)}">
       <span class="m"><b>${esc(x.o.MachineID)}${x.stop ? '<span class="pmmc">หยุดเครื่อง</span>' : ''}</b><small>${esc([x.o.MachineType, x.o.FactoryID].filter(Boolean).join(' · '))}</small></span>
       <span class="th hide-s">PM ${esc(x.theme)}<span class="sub2">${esc(x.pic) || 'ยังไม่มี PIC'}</span></span>
       <span class="dt hide-s">${x.day ? esc(dShort(x.day)) : esc(MON3[x.m - 1] || '') + ' · ยังไม่นัด'}</span>
       <span class="hide-s">${esc(x.o.Owner && /vendor/i.test(x.o.Owner) ? 'Vendor' : 'ทีมช่าง')}</span>
       <span><span class="pst ${pmCls(x)}">${pmLbl(x)}</span></span>
-    </button>`).join('');
-  return dayNote + `<div class="pmlist">${rows}</div>` + (list.length > pmv.shown ? `<button type="button" class="pmmore" data-pmmore>แสดงเพิ่ม (อีก ${list.length - pmv.shown} งาน)</button>` : '');
+    </button>`;
+  }).join('');
+  return dayNote + pickBar + `<div class="pmlist">${rows}</div>` + (list.length > pmv.shown ? `<button type="button" class="pmmore" data-pmmore>แสดงเพิ่ม (อีก ${list.length - pmv.shown} งาน)</button>` : '');
 }
 // calendar like AppSheet: Day / Week / Month around pmv.cal.date, Sunday first; a job sits on its plan date (or the day it was done)
 const PM_DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
@@ -5476,6 +5514,7 @@ async function pmOpenFile(id, ref) {
 }
 async function pmDo(op) {
   if (op === 'add') return pmAddDo();
+  if (op === 'bulkSubmit') return pmBulkSubmitDo();
   const id = $('pmDlg').dataset.id, x = pmFind(id), box = $('pmDlgBody'), v = n => (box.querySelector(`[name="${n}"]`) || {}).value || '';
   const msg = t => { $('pmMsg').textContent = t; };
   if (op === 'report') {   // a problem found during PM → the request form with this machine filled in
@@ -5537,6 +5576,10 @@ $('pmView').addEventListener('change', e => {
 $('pmSearch').addEventListener('input', e => { pmv.q = e.target.value; pmv.shown = 150; renderPM(); });
 $('pmView').addEventListener('click', e => {
   if (e.target.closest('[data-pmadd]')) { openPMAdd(); return; }
+  const pk = e.target.closest('[data-pmpick]'); if (pk) { pmv.pick.on = pk.dataset.pmpick === 'on'; if (!pmv.pick.on) pmv.pick.sel.clear(); renderPM(); return; }
+  const pka = e.target.closest('[data-pmpickall]'); if (pka) { const open = pmFiltered().filter(x => x.st !== 'done' && x.st !== 'review'); if (pka.checked) open.forEach(x => pmv.pick.sel.add(x.id)); else pmv.pick.sel.clear(); renderPM(); return; }
+  const pkr = e.target.closest('[data-pmpickrow]'); if (pkr) { const id = pkr.dataset.pmpickrow; if (pmv.pick.sel.has(id)) pmv.pick.sel.delete(id); else pmv.pick.sel.add(id); renderPM(); return; }
+  const pkg = e.target.closest('[data-pmpickgo]'); if (pkg && !pkg.disabled) { openPMBulkSubmit(); return; }
   const mg = e.target.closest('[data-pmmon]'); if (mg) { pmv.mon.g = mg.dataset.pmmon; pmv.mon.sel.clear(); renderPM(); return; }
   const mp = e.target.closest('[data-pmmonpic]'); if (mp) { pmv.mon.pic = pmv.mon.pic === mp.dataset.pmmonpic ? '' : mp.dataset.pmmonpic; pmv.mon.sel.clear(); renderPM(); return; }
   const bk = e.target.closest('[data-pmbulk]'); if (bk && !bk.disabled) { pmBulkDo(bk.dataset.pmbulk); return; }
@@ -5641,6 +5684,47 @@ async function pmAddDo() {
     toast('ลงทะเบียน ' + upper(job.MachineID) + ' · ' + r.added + ' งานแล้ว');
     pmClose();
     if (+job.PlanYear !== pmv.year) { pmv.year = +job.PlanYear; pmv.cal.date = new Date(pmv.year, job.startMonth - 1, 1); }
+    await loadPM(true);
+  } catch (e) { if (!e.handled) msg(friendly(e)); b.disabled = false; }
+}
+function openPMBulkSubmit() {
+  const ids = [...pmv.pick.sel];
+  if (!ids.length) return;
+  const jobs = ids.map(id => pmFind(id)).filter(Boolean);
+  pmv.files = [];
+  $('pmDlgTitle').textContent = 'แนบไฟล์ Inspection พร้อมกัน (' + jobs.length + ' งาน)';
+  $('pmDlgSub').textContent = 'อัปโหลดไฟล์ครั้งเดียวแล้วแนบให้ทุกงานที่เลือก พร้อมส่งให้วิศวะอนุมัติ';
+  $('pmDlgBody').innerHTML = `<div class="pmsec" style="border:0;padding-top:0">
+      <div class="full">
+        <div class="pmbulk-chips">${jobs.map(x => `<span>${esc(x.o.MachineID)} · ${esc(x.theme)}</span>`).join('')}</div>
+      </div>
+      <label>วันที่ทำ PM<input type="date" name="bsDate" value="${isoDay(new Date())}"></label>
+      <div class="full"><label class="abtn"><svg class="ico-inline"><use href="#i-cam"/></svg>แนบไฟล์ Inspection (PDF หรือรูป สูงสุด ${CONFIG.MAX_PHOTOS} ไฟล์)<input type="file" id="pmFiles" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden></label><div class="pmflist" id="pmFileList"></div></div>
+      <label class="full">หมายเหตุ (ไม่บังคับ)<textarea name="bsRemark" rows="2" maxlength="2000" placeholder="เช่น ตรวจเช็คพร้อมกันทั้งชุด"></textarea></label>
+      <div class="btns"><button type="button" class="btn solid" data-pmdo="bulkSubmit">ส่งงาน ${jobs.length} งานให้วิศวะอนุมัติ</button></div>
+    </div>`;
+  $('pmMsg').textContent = '';
+  const dlg = $('pmDlg'), side = !phoneMQ.matches;
+  dlg.dataset.id = '';
+  if (dlg.open && dlg.classList.contains('side') !== side) dlg.close();
+  dlg.classList.toggle('side', side); document.body.classList.toggle('pm-side', side);
+  if (!dlg.open) { if (side) dlg.show(); else dlg.showModal(); }
+  dlg.scrollTop = 0; $('pmDlgBody').scrollTop = 0;
+}
+async function pmBulkSubmitDo() {
+  const ids = [...pmv.pick.sel], box = $('pmDlgBody'), v = n => ((box.querySelector(`[name="${n}"]`) || {}).value || '').trim(), msg = t => { $('pmMsg').textContent = t; };
+  if (!ids.length) return msg('ยังไม่ได้เลือกงาน');
+  const date = v('bsDate') || isoDay(new Date());
+  if (!pmv.files.length && !confirm('ยังไม่ได้แนบไฟล์ Inspection\nต้องการส่ง ' + ids.length + ' งานให้วิศวะอนุมัติโดยไม่มีไฟล์แนบหรือไม่?')) return;
+  const b = box.querySelector('[data-pmdo="bulkSubmit"]'); b.disabled = true;
+  msg(pmv.files.length ? 'กำลังอัปโหลดไฟล์และส่ง ' + ids.length + ' งาน…' : 'กำลังส่ง ' + ids.length + ' งาน…');
+  try {
+    const r = await api({ op: 'pmBulkSubmit', ids, date, remark: v('bsRemark'), files: pmv.files.map(f => f.data) });
+    toast('ส่งงาน PM ' + r.submitted + ' งานให้วิศวะอนุมัติแล้ว' + (r.skipped ? ' · ข้าม ' + r.skipped : ''));
+    pmv.pick.sel.clear();
+    pmv.pick.on = false;
+    pmv.files = [];
+    pmClose();
     await loadPM(true);
   } catch (e) { if (!e.handled) msg(friendly(e)); b.disabled = false; }
 }

@@ -4955,7 +4955,7 @@ async function loadPM(force) {
 function pmBase(allMonths) {
   const f = pmv.f, q = upper(pmv.q);
   return pmItems().filter(x => (allMonths || !pmv.month || x.m === pmv.month)
-    && (!pmv.owner || (pmv.owner === 'vendor' ? /vendor/i.test(x.o.Owner) : !/vendor/i.test(x.o.Owner)))
+    && (role() === 'customer' || !pmv.owner || (pmv.owner === 'vendor' ? /vendor/i.test(x.o.Owner) : !/vendor/i.test(x.o.Owner)))
     && (!f.pic || upper(x.pic) === upper(f.pic)) && (!f.theme || x.theme === f.theme) && (!f.loc || upper(x.o.FactoryID) === upper(f.loc))
     && (!f.mc || (f.mc === 'stop' ? x.stop : !x.stop))
     && (!q || [x.o.MachineID, x.o.MachineType, x.o.FactoryID, x.o.SystemID].some(v => upper(v).includes(q))));
@@ -5066,7 +5066,7 @@ function renderPM() {
   const opts = (vals, cur) => uniq(vals.filter(Boolean)).sort(natural).map(v => `<option value="${esc(v)}"${upper(v) === upper(cur) ? ' selected' : ''}>${esc(v)}</option>`).join('');
   const years = uniq(Object.keys((d && d.years) || {}).concat(String(pmv.year), String(new Date().getFullYear()))).sort();
   const sel = (k, label, all, html, val) => `<label>${label}<select data-pmf="${k}" class="${val ? 'on' : ''}"><option value="">${all}</option>${html}</select></label>`;
-  const any = pmv.f.pic || pmv.f.theme || pmv.f.loc || pmv.f.mc || pmv.st || pmv.day || pmv.q || pmv.owner;
+  const any = pmv.f.pic || pmv.f.theme || pmv.f.loc || pmv.f.mc || pmv.st || pmv.day || pmv.q || (role() !== 'customer' && pmv.owner);
   const bar = `<label>ปี<select data-pmf="year">${years.map(y => `<option${+y === pmv.year ? ' selected' : ''}>${y}</option>`).join('')}</select></label>`
     + `<label>เดือน<select data-pmf="month" class="${pmv.month ? 'on' : ''}"><option value="0">ทุกเดือน</option>${MON3.map((m, i) => `<option value="${i + 1}"${pmv.month === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select></label>`
     + sel('st', 'สถานะ', 'ทั้งหมด', ['todo', 'late', 'insp', 'review', 'done'].map(k => `<option value="${k}"${pmv.st === k ? ' selected' : ''}>${PM_ST[k]}</option>`).join(''), pmv.st)
@@ -5074,7 +5074,7 @@ function renderPM() {
     + sel('theme', 'ประเภท PM', 'ทั้งหมด', opts(items.map(x => x.theme), pmv.f.theme), pmv.f.theme)
     + sel('loc', 'Location', 'ทุกโรงงาน', opts(items.map(x => x.o.FactoryID), pmv.f.loc), pmv.f.loc)
     + sel('mc', 'เครื่องจักร', 'ทั้งหมด', `<option value="stop"${pmv.f.mc === 'stop' ? ' selected' : ''}>ต้องหยุดเครื่อง</option><option value="run"${pmv.f.mc === 'run' ? ' selected' : ''}>เดินเครื่องได้</option>`, pmv.f.mc)
-    + `<label>ผู้ทำ<span class="pmv-seg" role="group" aria-label="กรองตามผู้ทำ"><button type="button" data-pmowner="" aria-pressed="${!pmv.owner}">ทั้งหมด</button><button type="button" data-pmowner="team" aria-pressed="${pmv.owner === 'team'}">งานของฉัน</button><button type="button" data-pmowner="vendor" aria-pressed="${pmv.owner === 'vendor'}">Vendor</button></span></label>`
+    + (role() !== 'customer' ? `<label>ผู้ทำ<span class="pmv-seg" role="group" aria-label="กรองตามผู้ทำ"><button type="button" data-pmowner="" aria-pressed="${!pmv.owner}">ทั้งหมด</button><button type="button" data-pmowner="team" aria-pressed="${pmv.owner === 'team'}">งานของฉัน</button><button type="button" data-pmowner="vendor" aria-pressed="${pmv.owner === 'vendor'}">Vendor</button></span></label>` : '')
     + (any ? '<button type="button" class="xclear" data-pmclear>ล้างตัวกรอง</button>' : '');
   const box = $('pmBar');
   if (box.dataset.html !== bar) { box.innerHTML = bar; box.dataset.html = bar; }

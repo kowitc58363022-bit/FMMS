@@ -1411,6 +1411,17 @@ body.pm-only .nav a:not(.pmnav),body.pm-only #phoneNav a:not(.pmnav),body.pm-onl
 .pmbar select,.pmbar input{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14.5px;color:var(--ink);max-width:230px}
 .pmbar select.on,.pmbar input.on{border-color:var(--navy);background:var(--navy-bg);color:var(--navy);font-weight:600}
 .pmbar .xclear{min-height:40px;padding:0 6px;border:0;background:none;color:var(--navy);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer}
+.pmv-tog{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.pmv-tog .knob{position:relative;width:34px;height:20px;border-radius:999px;background:#CBD5E1;transition:background .15s;flex:none}
+.pmv-tog .knob::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .15s}
+.pmv-tog.on{border-color:var(--navy);background:var(--navy-bg);color:var(--navy)}
+.pmv-tog.on .knob{background:var(--navy)}
+.pmv-tog.on .knob::after{transform:translateX(14px)}
+.lwch-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:4px}
+.lwch-head h3{margin:0}
+.lwch-f{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.lwch-f select{min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.lwch-f select.on{border-color:var(--navy);background:var(--navy-bg);color:var(--navy)}
 .pmkpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .pmkpi button{text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font:inherit;cursor:pointer;border-left:4px solid var(--pc,#C9D1DE)}
 .pmkpi b{display:block;font-size:22px;font-family:var(--head-font);color:var(--ink);line-height:1.2}
@@ -3736,9 +3747,13 @@ function renderLoadMonths() {
     <tr><td>งาน</td>${vJ.map(n => `<td class="num">${n || '·'}</td>`).join('')}<td class="num"><b>${f0(sumOf(vJ))}</b></td></tr>
     <tr><td>ชม. จ.–ศ.</td>${vH.o.map(n => `<td class="num">${n ? f0(n) : '·'}</td>`).join('')}<td class="num"><b>${f0(sumOf(vH.o))}</b></td></tr>
     <tr><td>ชม. ส.–อา.</td>${vH.s.map(n => `<td class="num">${n ? f0(n) : '·'}</td>`).join('')}<td class="num"><b>${f0(sumOf(vH.s))}</b></td></tr></tbody></table></div></div>` : '';
-  // team table: a row per team for the year, the row picks the team
-  const teamRows = TM.map(t => {
+  // team table + top bar chart by team (same style as monthly chart, X-axis = each team)
+  const teamStats = TM.map(t => {
     const c = calc(RB.filter(r => r[7] === t.code), tSize(t)), yO = sumOf(c.o), yS = sumOf(c.s), aO = sumOf(c.cO), aS = sumOf(c.cS);
+    const pO = aO ? yO / aO * 100 : (yO ? Infinity : 0), pS = aS ? yS / aS * 100 : (yS ? Infinity : 0);
+    return { t, c, yO, yS, aO, aS, pO, pS };
+  });
+  const teamRows = teamStats.map(({ t, c, yO, yS, aO, aS }) => {
     const oO = c.pO.filter(p => p > 100).length, oS = c.pS.filter(p => p > 100).length, k = oO || oS ? 'hi' : Math.max(...c.pO, ...c.pS) >= 85 ? 'md' : 'lo';
     const mO = c.pO.indexOf(Math.max(...c.pO)), mS = c.pS.indexOf(Math.max(...c.pS));
     return `<tr class="${k}${sel === t.code ? ' on' : ''}" data-loadteam="${t.code}" tabindex="0"><td class="tm"><b>${esc(t.code)}</b><small>${esc(t.lead || '')}</small></td>
@@ -3747,6 +3762,43 @@ function renderLoadMonths() {
       <td class="num gS">${f0(yS)}</td><td class="num gS ${lvl(aS ? yS / aS * 100 : 0)}">${aS ? f0(yS / aS * 100) + '%' : '—'}</td><td class="num gS${oS ? ' bad' : ''}">${oS}</td><td class="num gS">${f1(c.needS[mS])} <small>${MN[mS]}</small></td>
       <td class="st"><span class="lst ${k === 'hi' ? 'over' : k === 'md' ? 'tight' : 'ok'}">${k === 'hi' ? 'ไม่ทัน' : k === 'md' ? 'ตึง' : 'ทัน'}</span></td></tr>`;
   }).join('');
+  let tchart = '';
+  if (teamStats.length) {
+    const tmIdx = state.loadTeamMonth >= 0 && state.loadTeamMonth < LV.months.length ? state.loadTeamMonth : -1;
+    const finT = p => p === Infinity ? 0 : p;
+    const tData = teamStats.map(s => tmIdx >= 0
+      ? { t: s.t, pO: s.c.pO[tmIdx], yO: s.c.o[tmIdx], aO: s.c.cO[tmIdx], pS: s.c.pS[tmIdx], yS: s.c.s[tmIdx], aS: s.c.cS[tmIdx] }
+      : { t: s.t, pO: s.pO, yO: s.yO, aO: s.aO, pS: s.pS, yS: s.yS, aS: s.aS });
+    const topT = Math.max(120, Math.ceil(Math.max(...tData.map(s => finT(s.pO)), ...tData.map(s => finT(s.pS))) / 20) * 20 + 20);
+    const TCW = 1000, TCH = 310, TL = 46, TR = 10, TT = 22, TB = 42, tcw = (TCW - TL - TR) / tData.length, tbw = Math.min(36, tcw * 0.28);
+    const tyy = v => TT + (TCH - TT - TB) * (1 - Math.min(v, topT) / topT);
+    let tg = '';
+    const tStep = topT > 260 ? 50 : topT > 160 ? 40 : 20;
+    for (let v = 0; v <= topT; v += tStep) tg += `<line x1="${TL}" x2="${TCW - TR}" y1="${tyy(v)}" y2="${tyy(v)}" stroke="#EEF1F5"/><text x="${TL - 6}" y="${tyy(v) + 4}" text-anchor="end">${v}%</text>`;
+    const periodLbl = tmIdx >= 0 ? MN[tmIdx] : `ปีแผน Apr ${Y} – Mar ${Y + 1}`;
+    tData.forEach((s, i) => {
+      const cx = TL + tcw * i + tcw / 2, isSel = sel === s.t.code;
+      tg += `<g data-loadteam="${esc(s.t.code)}" style="cursor:pointer">`;
+      if (isSel) tg += `<rect x="${cx - tcw / 2 + 4}" y="2" width="${tcw - 8}" height="${TCH - 4}" rx="8" fill="#FFF6DE"/>`;
+      [[s.pO, s.yO, s.aO, 'จ.–ศ.', '#0E2F7A', -1], [s.pS, s.yS, s.aS, 'ส.–อา.', '#F59E0B', 1]].forEach(([p, h, cap, nm, col, side]) => {
+        const v = finT(p), x = cx + (side < 0 ? -tbw - 3 : 3), over = p > 100, inf = p === Infinity;
+        const tip = `data-tip="ทีม ${esc(s.t.code)}${s.t.lead ? ' (' + esc(s.t.lead) + ')' : ''} · ${esc(periodLbl)} · ${nm} · งาน ${f0(h)} / มี ${f0(cap)} ชม. (${pct(p)})${over ? ' · ขาด ' + f0(h - cap) + ' ชม.' : ''}"`;
+        if (over && !inf) tg += `<rect x="${x}" y="${tyy(100)}" width="${tbw}" height="${TCH - TB - tyy(100)}" rx="4" fill="${col}" ${tip}/>`
+          + `<rect x="${x}" y="${tyy(v)}" width="${tbw}" height="${Math.max(0, tyy(100) - tyy(v) - 2)}" rx="4" fill="#E31B23" ${tip}/>`
+          + `<text x="${x + tbw / 2}" y="${tyy(v) - 5}" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#C4141B">+${f0(h - cap)} ชม.</text>`;
+        else tg += `<rect x="${x}" y="${tyy(v)}" width="${tbw}" height="${TCH - TB - tyy(v)}" rx="4" fill="${inf ? '#E31B23' : col}" ${tip}/>`
+          + (v || inf ? `<text x="${x + tbw / 2}" y="${tyy(v) - 5}" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:${inf ? '#C4141B' : '#5F6675'}">${inf ? '!' : f0(p)}</text>` : '');
+      });
+      tg += `<text x="${cx}" y="${TCH - 22}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${isSel ? '#B45309' : '#1A2233'}">${esc(s.t.code)}</text>`;
+      if (s.t.lead) tg += `<text x="${cx}" y="${TCH - 8}" text-anchor="middle" style="font-size:10px;fill:#7C8BA6">${esc(s.t.lead)}</text>`;
+      tg += '</g>';
+    });
+    tg += `<line x1="${TL}" x2="${TCW - TR}" y1="${tyy(100)}" y2="${tyy(100)}" stroke="#E31B23" stroke-width="2" stroke-dasharray="6 4"/>`;
+    const mFilter = `<label class="lwch-f">เดือน<select data-loadtm class="${tmIdx >= 0 ? 'on' : ''}" aria-label="กรองเดือนสำหรับกราฟแยกตามทีม"><option value="-1"${tmIdx < 0 ? ' selected' : ''}>ทั้งปี (Apr ${Y} – Mar ${Y + 1})</option>${MN.map((m, i) => `<option value="${i}"${tmIdx === i ? ' selected' : ''}>${esc(m)}${i === LV.cur ? ' (เดือนนี้)' : ''}</option>`).join('')}</select></label>`;
+    tchart = `<div class="pmc lwchart"><div class="lwch-head"><h3>ใช้กำลังคนแยกตามทีม · ${esc(periodLbl)}</h3>${mFilter}</div>
+      <div class="lg"><span class="sw" style="background:#0E2F7A"></span>จ.–ศ. งานเครื่องเดิน <span class="sw" style="background:#F59E0B"></span>ส.–อา. งานหยุดเครื่อง <span class="sw" style="background:#E31B23"></span>ส่วนที่เกิน (ไม่ทัน) <span class="ln"></span>เต็มกำลัง 100% · +ชม. สีแดง = ชั่วโมงที่ขาด · กดที่แท่งทีมเพื่อดูรายเดือนของทีมนั้น</div>
+      <svg viewBox="0 0 ${TCW} ${TCH}" role="img" aria-label="เปอร์เซ็นต์กำลังคนที่ใช้แยกตามทีม">${tg}</svg></div>`;
+  }
   const teams = TM.length ? `<div class="pmc lwteams"><h3>แยกตามทีม · ปีแผน Apr ${Y} – Mar ${Y + 1}</h3><p class="sub">จ.–ศ. = งานเครื่องเดิน · ส.–อา. = งานหยุดเครื่อง · กำลังคน = วัน × คนในทีม × ${hpd} ชม. · กดแถวเพื่อดูรายเดือนของทีมนั้น · แก้จำนวนคนได้</p>
     <div class="tscroll"><table class="lmteam"><colgroup><col style="width:14%"><col style="width:7%"><col span="8" style="width:9%"><col style="width:7%"></colgroup>
     <thead><tr class="g"><th rowspan="2">ทีม</th><th rowspan="2" class="num">คน</th><th colspan="4" class="gO">จ.–ศ. · งานเครื่องเดิน</th><th colspan="4" class="gS">ส.–อา. · งานหยุดเครื่อง</th><th rowspan="2" class="st">สถานะ</th></tr>
@@ -3795,7 +3847,7 @@ function renderLoadMonths() {
     <div class="ldby" role="group" aria-label="ทีม"><button type="button" data-loadteam="" aria-pressed="${!sel}">ทั้งแผนก</button>${TM.map(t => `<button type="button" data-loadteam="${t.code}" aria-pressed="${sel === t.code}">${esc(t.code)}</button>`).join('')}</div>
     ${sel ? `<span class="lwmen">ทีม ${esc(sel)} มี <b>${c.men}</b> คน</span>` : `<label class="lwmen">กำลังคนทั้งแผนก <input type="number" min="0" max="999" data-lset="men" value="${allMen}" aria-label="จำนวนคนทั้งแผนก"> คน</label>`}
     <div class="lwsum"><span>งานทั้งปี <b>${f0(sumOf(tt))}</b> ชม.</span>${RV.length && !sel ? `<span>Vendor <b>${f0(sumOf(vH.o) + sumOf(vH.s))}</b> ชม. · ${f0(sumOf(vJ))} งาน</span>` : ''}<span>จ.–ศ. เกิน <b class="${overO ? 'neg' : 'pos'}">${overO}</b> เดือน</span><span>ส.–อา. เกิน <b class="${overS ? 'neg' : 'pos'}">${overS}</b> เดือน</span></div></div>
-    ${teams}${vTable}${pchart}
+    ${tchart}${teams}${vTable}${pchart}
     <h3 class="lwmh">รายเดือน · ${sel ? 'ทีม ' + esc(sel) : 'ทั้งแผนก'}${RV.length ? ' <small class="lwvt">Vendor ช่วยลด = ชั่วโมงที่ผู้รับเหมาทำแทน · ไม่นับใน % กำลังคน</small>' : ''}</h3>
     <div class="lwgrid">${blocks}</div>
     <p class="fnote">ชั่วโมงงาน = งาน PM ในแผน × เวลามาตรฐานของงานนั้น (คน × นาที ÷ 60) + CHECK DAILY · งานเครื่องเดิน (MC-OPERATED) ทำ จ.–ศ. · งานหยุดเครื่อง (MC-STOPPED) ทำ ส.–อา. · กำลังคน = จำนวนวันตามปฏิทิน × คน × ${hpd} ชม. (ไม่หักวันนักขัตฤกษ์ วันลา และงานซ่อม) · ทีมดูจาก TeamCode ในแผน PM · ขอบสี: เขียว ใช้ไม่ถึง 85%, ส้ม 85–100%, แดง เกิน${LV.miss ? ` · ${LV.miss} งานไม่มีเวลามาตรฐาน นับ 0 ชม.` : ''}</p>`;
@@ -3998,6 +4050,7 @@ $('loadView').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key
 $('loadView').addEventListener('input', e => { if (e.target.id === 'ptQ') { state.ptQ = e.target.value; renderPMTimeList(); } });
 $('loadView').addEventListener('change', e => {
   if (e.target.id === 'ptF') { state.ptF = e.target.value; renderPMTimeList(); return; }
+  if (e.target.dataset && e.target.dataset.loadtm !== undefined) { state.loadTeamMonth = +e.target.value; renderLoad(); return; }
   const lp = e.target.dataset && e.target.dataset.lper;
   if (lp) { if (e.target.value) { state[lp === 'from' ? 'loadFrom' : 'loadTo'] = e.target.value; state.loadMonth = -1; renderLoad(); } return; }
   const ts = e.target.dataset && e.target.dataset.tsize;
@@ -4831,7 +4884,7 @@ const PM_ST = { done: 'เสร็จแล้ว', review: 'รออนุม
 const pmCls = x => x.st + (x.wi ? ' insp' : ''), pmLbl = x => x.wi ? PM_ST.insp : PM_ST[x.st];
 const pmStIs = (x, k) => k === 'insp' ? x.wi : x.st === k;
 const canPM = () => !!state.user && ['technician', 'engineer', 'admin', 'customer'].includes(role());   // customer: view only, own factories · signed out: role() says customer, so check the user (else the plan page keeps calling op pm with no token and logs the next sign-in out)
-var pmv = { cal: { mode: 'month', date: new Date() }, year: new Date().getFullYear(), month: new Date().getMonth() + 1, tab: 'list', f: { pic: '', theme: '', loc: '', mc: '' }, st: '', q: '', day: '', data: {}, loading: '', err: '', shown: 150, files: [], mineF: 'today', pick: { on: false, sel: new Set() } };
+var pmv = { cal: { mode: 'month', date: new Date() }, year: new Date().getFullYear(), month: new Date().getMonth() + 1, tab: 'list', f: { pic: '', theme: '', loc: '', mc: '' }, st: '', q: '', day: '', vendor: true, data: {}, loading: '', err: '', shown: 150, files: [], mineF: 'today', pick: { on: false, sel: new Set() } };
 try { const t = store.get('ct_pmTab'); if (t === 'cal' || t === 'list' || t === 'dash' || t === 'mon') pmv.tab = t; } catch {}
 // "narate.kap@murata.com" → "Narate"; a name stays as it is
 const pmPicName = v => { const s = String(v || '').trim(); if (!s.includes('@')) return s; const f = s.split('@')[0].split(/[._]/)[0]; return f.charAt(0).toUpperCase() + f.slice(1).toLowerCase(); };
@@ -4904,6 +4957,7 @@ async function loadPM(force) {
 function pmBase(allMonths) {
   const f = pmv.f, q = upper(pmv.q);
   return pmItems().filter(x => (allMonths || !pmv.month || x.m === pmv.month)
+    && (pmv.vendor || !/vendor/i.test(x.o.Owner))
     && (!f.pic || upper(x.pic) === upper(f.pic)) && (!f.theme || x.theme === f.theme) && (!f.loc || upper(x.o.FactoryID) === upper(f.loc))
     && (!f.mc || (f.mc === 'stop' ? x.stop : !x.stop))
     && (!q || [x.o.MachineID, x.o.MachineType, x.o.FactoryID, x.o.SystemID].some(v => upper(v).includes(q))));
@@ -5014,7 +5068,7 @@ function renderPM() {
   const opts = (vals, cur) => uniq(vals.filter(Boolean)).sort(natural).map(v => `<option value="${esc(v)}"${upper(v) === upper(cur) ? ' selected' : ''}>${esc(v)}</option>`).join('');
   const years = uniq(Object.keys((d && d.years) || {}).concat(String(pmv.year), String(new Date().getFullYear()))).sort();
   const sel = (k, label, all, html, val) => `<label>${label}<select data-pmf="${k}" class="${val ? 'on' : ''}"><option value="">${all}</option>${html}</select></label>`;
-  const any = pmv.f.pic || pmv.f.theme || pmv.f.loc || pmv.f.mc || pmv.st || pmv.day || pmv.q;
+  const any = pmv.f.pic || pmv.f.theme || pmv.f.loc || pmv.f.mc || pmv.st || pmv.day || pmv.q || !pmv.vendor;
   const bar = `<label>ปี<select data-pmf="year">${years.map(y => `<option${+y === pmv.year ? ' selected' : ''}>${y}</option>`).join('')}</select></label>`
     + `<label>เดือน<select data-pmf="month" class="${pmv.month ? 'on' : ''}"><option value="0">ทุกเดือน</option>${MON3.map((m, i) => `<option value="${i + 1}"${pmv.month === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select></label>`
     + sel('st', 'สถานะ', 'ทั้งหมด', ['todo', 'late', 'insp', 'review', 'done'].map(k => `<option value="${k}"${pmv.st === k ? ' selected' : ''}>${PM_ST[k]}</option>`).join(''), pmv.st)
@@ -5022,6 +5076,7 @@ function renderPM() {
     + sel('theme', 'ประเภท PM', 'ทั้งหมด', opts(items.map(x => x.theme), pmv.f.theme), pmv.f.theme)
     + sel('loc', 'Location', 'ทุกโรงงาน', opts(items.map(x => x.o.FactoryID), pmv.f.loc), pmv.f.loc)
     + sel('mc', 'เครื่องจักร', 'ทั้งหมด', `<option value="stop"${pmv.f.mc === 'stop' ? ' selected' : ''}>ต้องหยุดเครื่อง</option><option value="run"${pmv.f.mc === 'run' ? ' selected' : ''}>เดินเครื่องได้</option>`, pmv.f.mc)
+    + `<label>งาน Vendor<button type="button" class="pmv-tog${pmv.vendor ? ' on' : ''}" data-pmvendor aria-pressed="${pmv.vendor}"><i class="knob"></i><span>${pmv.vendor ? 'เปิด' : 'ปิด'}</span></button></label>`
     + (any ? '<button type="button" class="xclear" data-pmclear>ล้างตัวกรอง</button>' : '');
   const box = $('pmBar');
   if (box.dataset.html !== bar) { box.innerHTML = bar; box.dataset.html = bar; }
@@ -5611,7 +5666,8 @@ $('pmView').addEventListener('click', e => {
   const mf = e.target.closest('[data-pmmf]'); if (mf) { pmv.mineF = mf.dataset.pmmf; renderPM(); return; }
   const pa = e.target.closest('[data-pmall]'); if (pa) { pmv.all = !!pa.dataset.pmall; renderPM(); scrollTo(0, 0); return; }
   if (e.target.closest('[data-pmretry]')) { pmv.err = ''; loadPM(true); return; }
-  if (e.target.closest('[data-pmclear]')) { pmv.f = { pic: '', theme: '', loc: '', mc: '' }; pmv.st = ''; pmv.day = ''; pmv.q = ''; $('pmSearch').value = ''; renderPM(); return; }
+  if (e.target.closest('[data-pmvendor]')) { pmv.vendor = !pmv.vendor; pmv.shown = 150; renderPM(); return; }
+  if (e.target.closest('[data-pmclear]')) { pmv.f = { pic: '', theme: '', loc: '', mc: '' }; pmv.st = ''; pmv.day = ''; pmv.q = ''; pmv.vendor = true; $('pmSearch').value = ''; renderPM(); return; }
   const r = e.target.closest('[data-pm]'); if (r) openPM(r.dataset.pm);
 });
 // one way to close the PM panel (the dialog close event does not fire everywhere, so the page margin is reset here)

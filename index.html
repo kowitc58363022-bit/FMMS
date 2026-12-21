@@ -1420,28 +1420,6 @@ body.pm-only .nav a:not(.pmnav),body.pm-only #phoneNav a:not(.pmnav),body.pm-onl
 .lwch-f{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 .lwch-f select{min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
 .lwch-f select.on{border-color:var(--navy);background:var(--navy-bg);color:var(--navy)}
-.org-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
-.org-top .ldtabs{margin:0}
-.org-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.org-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.org-card h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
-.org-card .sub{margin:0 0 12px;font-size:13px;color:var(--muted)}
-.org-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
-.org-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
-.org-form input,.org-form select{min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
-.org-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-.org-tbl th,.org-tbl td{padding:8px 8px;border-bottom:1px solid #EEF1F6;text-align:left;vertical-align:middle}
-.org-tbl th{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
-.org-tbl input[type="text"],.org-tbl input[type="password"],.org-tbl select{width:100%;min-width:110px;min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13.5px;color:var(--ink);box-sizing:border-box}
-.org-tbl select.warn{border-color:#E07F00;background:#FFF8EC}
-.org-tbl tr.off td{opacity:.55}
-.org-tbl .code{font-weight:700;color:var(--navy);white-space:nowrap}
-.org-tbl .cntbtn{border:1px solid #D6E0F5;background:#F3F6FD;color:var(--navy);border-radius:999px;padding:2px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-.org-tbl .cntbtn:hover{background:#E3ECFA}
-.org-tbl .rolepill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
-.org-warn{display:block;font-size:11.5px;color:#B45309;margin-top:2px}
-.org-log{margin-top:10px;padding:12px 14px;border-radius:10px;background:#F7F9FD;border:1px solid #D6E0F5;font-size:13px;white-space:pre-wrap;max-height:260px;overflow:auto;line-height:1.55}
-.org-pw{margin-bottom:12px;padding:12px 14px;border-radius:10px;background:#E6F4EA;border:1px solid #B7DFC2;color:#155724;font-size:14px}
 .pmkpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
 .pmkpi button{text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font:inherit;cursor:pointer;border-left:4px solid var(--pc,#C9D1DE)}
 .pmkpi b{display:block;font-size:22px;font-family:var(--head-font);color:var(--ink);line-height:1.2}
@@ -1976,11 +1954,6 @@ body.sheet-open{overflow:hidden}
   <div class="ldtabs" role="group" aria-label="มุมมอง"><button type="button" data-loadtab="load" aria-pressed="true">ภาระงาน</button><button type="button" data-loadtab="time" aria-pressed="false">เวลามาตรฐาน</button></div>
   <div id="loadBody"></div>
 </section>
-<section class="mon fin" id="orgView" hidden aria-labelledby="orgTitle">
-  <span id="org" class="sr"></span>
-  <div class="head"><h1 id="orgTitle">จัดการทีมและบทบาท</h1><p class="sub" id="orgSub">ตั้งทีมช่าง วิศวะ จัดระบบงานเข้าทีม และจัดการสิทธิ์ผู้ใช้งานในที่เดียว</p></div>
-  <div id="orgBody"></div>
-</section>
 <section class="mon pmv" id="pmView" hidden aria-labelledby="pmTitle">
   <span id="pm" class="sr"></span>
   <div class="pmhead"><h1 id="pmTitle">แผน PM</h1><p class="sub" id="pmSub"></p><button type="button" class="pmaddb" id="pmAddBtn" data-pmadd hidden>+ ลงทะเบียนงาน PM</button><div class="pmtabs" id="pmTabs" role="group" aria-label="มุมมอง"></div></div>
@@ -2028,7 +2001,6 @@ body.sheet-open{overflow:hidden}
   <a class="adnav" href="#cal" data-view="cal" id="calNav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lbl">ปฏิทินงาน<small>แอดมิน · งานตามวัน Due date</small></span></a>
   <a class="adnav" href="#techs" data-view="techs" id="techNav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.4c1.8.8 3 2.7 3 5.6"/></svg><span class="lbl">งานของช่าง<small>ช่างแต่ละคนทำถึงไหน · Export Excel</small></span></a>
   <a class="adnav" href="#load" data-view="load" id="loadNav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="6" width="3.5" height="12" rx="1"/><rect x="15.5" y="9" width="3.5" height="9" rx="1"/></svg><span class="lbl">ภาระงาน<small>ชั่วโมงคนต่อเดือนตามแผน</small></span></a>
-  <a class="adnav" href="#org" data-view="org" id="orgNav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.6-1.8 1.9-2.8 3.5-2.8s2.9 1 3.5 2.8"/></svg><span class="lbl">ทีมและบทบาท<small>จัดการ M_Team · M_System · ผู้ใช้</small></span></a>
   <a class="adnav" href="#tv" data-view="tv" id="tvNav" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="lbl">จอทีวี<small>งานซ่อมแบบเต็มจอ</small></span></a>
 </nav>
 <nav class="pnav" id="phoneNav" aria-label="เมนูมือถือ">
@@ -2206,7 +2178,7 @@ document.addEventListener('click', e => {
   state.fac = b.dataset.fac; state.page = 1; state.selected = '';
   render();
 });
-function viewOf(hash) { return hash === '#monitor' ? 'monitor' : hash === '#request' ? 'request' : hash === '#finance' ? 'finance' : hash === '#techs' ? 'techs' : hash === '#load' ? 'load' : hash === '#org' ? 'org' : hash === '#track' ? 'track' : hash === '#follow' ? 'follow' : hash === '#cal' ? 'cal' : hash === '#pm' ? 'pm' : hash === '#tv' ? 'tv' : 'list'; }
+function viewOf(hash) { return hash === '#monitor' ? 'monitor' : hash === '#request' ? 'request' : hash === '#finance' ? 'finance' : hash === '#techs' ? 'techs' : hash === '#load' ? 'load' : hash === '#track' ? 'track' : hash === '#follow' ? 'follow' : hash === '#cal' ? 'cal' : hash === '#pm' ? 'pm' : hash === '#tv' ? 'tv' : 'list'; }
 const hashOf = v => v === 'list' ? '' : '#' + v;
 const store = {
   get(k) { try { return localStorage.getItem(skey(k)) || ''; } catch { return ''; } },
@@ -2443,7 +2415,6 @@ const HERO_ICON = {
   list: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6V3H9zM8.5 10l1.5 1.5 3-3M8.5 16l1.5 1.5 3-3M15 10.5h1M15 16.5h1"/>',
   monitor: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
   load: '<path d="M4 20h16"/><rect x="5" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="6" width="3.5" height="12" rx="1"/><rect x="15.5" y="9" width="3.5" height="9" rx="1"/>',
-  org: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.6-1.8 1.9-2.8 3.5-2.8s2.9 1 3.5 2.8"/>',
   techs: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.3M18 14.4c1.8.8 3 2.7 3 5.6"/>',
   follow: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -2456,7 +2427,6 @@ const HERO = {
   list: { chip: 'รายการงาน · Work orders', th: 'รายการงานซ่อม', en: 'Track every <b>Work Order</b>', bubble: 'ติดตามทุกงานที่นี่' },
   monitor: { chip: 'ภาพรวม · Monitoring', th: 'ภาพรวมงานซ่อม', en: 'Maintenance <b>Pipeline</b>', bubble: 'งานไหนติดขั้นไหน ดูได้เลย' },
   load: { chip: 'ภาระงาน · Workload', th: 'ภาระงานตามแผน', en: 'Team <b>Workload</b> by Month', bubble: 'เดือนไหนงานหนัก ดูได้เลย' },
-  org: { chip: 'แอดมิน · Teams & Roles', th: 'จัดการทีมและบทบาท', en: 'Teams, Systems & <b>Roles</b>', bubble: 'ตั้งทีม ย้ายระบบ ปรับสิทธิ์ได้ในที่เดียว' },
   techs: { chip: 'งานของช่าง · Technicians', th: 'งานของช่าง', en: 'Technician <b>Workload</b>', bubble: 'ใครทำถึงไหน ดูได้ที่นี่' },
   cal: { chip: 'ปฏิทินงาน · Admin', th: 'ปฏิทินงานซ่อม', en: 'Due date <b>Calendar</b>', bubble: 'งานไหนครบกำหนดวันไหน ดูได้เลย' },
   follow: { chip: 'ติดตามงาน · Admin', th: 'งานที่ติดตาม', en: 'Follow-up <b>Tracker</b>', bubble: 'งานไหนใกล้ครบกำหนด ดูได้ที่นี่' },
@@ -2492,11 +2462,10 @@ function render() {
   if (state.view === 'cal' && state.user && !canFollow()) { state.view = 'list'; history.replaceState(null, '', location.pathname + location.search); }   // admin only
   if (state.view === 'follow' && state.user && !canFollow()) { state.view = 'list'; history.replaceState(null, '', location.pathname + location.search); }   // admin only
   if (state.view === 'load' && state.user && !canTechs()) { state.view = 'list'; history.replaceState(null, '', location.pathname + location.search); }   // admin only
-  if (state.view === 'org' && state.user && role() !== 'admin') { state.view = 'list'; history.replaceState(null, '', location.pathname + location.search); }   // admin only
   if (state.view === 'tv' && state.user && role() !== 'admin') { state.view = 'list'; history.replaceState(null, '', location.pathname + location.search); }   // admin only
   if (state.view === 'techs' && state.user && !canTechs()) { state.view = 'list'; history.replaceState(null, '', location.pathname + location.search); }   // admin only
-  const mon = state.view === 'monitor', req = state.view === 'request', fin = state.view === 'finance', tec = state.view === 'techs', trk = state.view === 'track', fol = state.view === 'follow', dcal = state.view === 'cal', pmo = state.view === 'pm', lod = state.view === 'load', org = state.view === 'org';
-  $('main').hidden = gate || mon || req || fin || tec || trk || fol || dcal || pmo || lod || org || state.view === 'tv';
+  const mon = state.view === 'monitor', req = state.view === 'request', fin = state.view === 'finance', tec = state.view === 'techs', trk = state.view === 'track', fol = state.view === 'follow', dcal = state.view === 'cal', pmo = state.view === 'pm', lod = state.view === 'load';
+  $('main').hidden = gate || mon || req || fin || tec || trk || fol || dcal || pmo || lod || state.view === 'tv';
   $('tvView').hidden = gate || state.view !== 'tv';
   document.body.classList.toggle('tvmode', !gate && state.view === 'tv');
   $('tvNav').hidden = role() !== 'admin';
@@ -2518,12 +2487,10 @@ function render() {
   $('financeView').hidden = gate || !fin;
   $('techView').hidden = gate || !tec;
   $('loadView').hidden = gate || !lod;
-  $('orgView').hidden = gate || !org;
   $('finNav').hidden = !canCost();
   $('techNav').hidden = !canTechs();
   $('loadNav').hidden = !canTechs();
-  $('orgNav').hidden = role() !== 'admin';
-  $('adGrp').hidden = ['finNav', 'followNav', 'calNav', 'techNav', 'loadNav', 'orgNav', 'tvNav'].every(k => $(k).hidden);   // the admin header only when one of its menus shows
+  $('adGrp').hidden = ['finNav', 'followNav', 'calNav', 'techNav', 'loadNav', 'tvNav'].every(k => $(k).hidden);   // the admin header only when one of its menus shows
   $('requestView').hidden = gate || !req;
   $('monitorView').hidden = gate || !mon;
   document.body.classList.toggle('gated', gate);
@@ -2560,7 +2527,6 @@ function render() {
   if (fin) { loadCosts(); renderFinance(); return; }
   if (tec) { renderTechs(); return; }
   if (lod) { renderLoad(); return; }
-  if (org) { renderOrg(); return; }
   if (fol) { renderFollow(); return; }
   if (dcal) { renderDueCal(); return; }
   if (trk) { renderTrack(); return; }
@@ -4093,258 +4059,6 @@ $('loadView').addEventListener('change', e => {
   const open = !!$('loadBody').querySelector('.lmore[open]');
   renderLoad();
   if (open) $('loadBody').querySelector('.lmore').open = true;   // keep the settings open while typing in them
-});
-
-// ---------- จัดการทีม ระบบงาน และบทบาทผู้ใช้ (Admin เท่านั้น · #org) ----------
-const orgv = { tab: 'teams', data: null, loading: false, err: '', sq: '', steam: '', sgrp: '', sact: '', uq: '', urole: '', uact: '', syncLog: '', syncPreview: false, lastPw: '' };
-const ORG_ROLES = [['customer', 'ลูกค้าโรงงาน (customer)'], ['technician', 'ช่าง (technician)'], ['engineer', 'วิศวะ (engineer)'], ['admin', 'แอดมิน (admin)']];
-const ORG_GROUPS = ['Electrical', 'Mechanical', 'Utility', 'Other'];
-async function loadOrg(force) {
-  if (role() !== 'admin') return;
-  if (orgv.loading) return;
-  if (orgv.data && !force) { renderOrg(); return; }
-  orgv.loading = true; orgv.err = '';
-  renderOrg();
-  try {
-    const r = await api({ op: 'adminOrg' });
-    orgv.data = { teams: r.teams || [], systems: r.systems || [], users: r.users || [], factories: r.factories || [] };
-  } catch (e) { if (!e.handled) orgv.err = friendly(e); }
-  orgv.loading = false;
-  if (state.view === 'org') renderOrg();
-}
-function renderOrg() {
-  const box = $('orgBody');
-  if (!box) return;
-  if (role() !== 'admin') { box.innerHTML = '<div class="pmempty">หน้านี้ใช้ได้เฉพาะผู้ดูแลระบบ (Admin)</div>'; return; }
-  if (!orgv.data && !orgv.loading && !orgv.err) { loadOrg(false); return; }
-  if (orgv.loading && !orgv.data) { box.innerHTML = '<p class="loading">กำลังโหลดข้อมูลทีม ระบบงาน และผู้ใช้งาน…</p>'; return; }
-  if (orgv.err && !orgv.data) { box.innerHTML = `<div class="pmempty"><b>โหลดข้อมูลไม่สำเร็จ</b><br>${esc(orgv.err)}<br><br><button type="button" class="btn" data-orgreload>ลองใหม่</button></div>`; return; }
-
-  const D = orgv.data;
-  const activeUsers = D.users.filter(u => u.active);
-  const techNames = uniq(activeUsers.filter(u => u.role === 'technician' || u.role === 'admin').map(u => u.name)).sort(natural);
-  const engNames = uniq(activeUsers.filter(u => u.role === 'engineer' || u.role === 'admin').map(u => u.name)).sort(natural);
-  const teamMap = Object.fromEntries(D.teams.map(t => [upper(t.code), t]));
-  const sysCount = {};
-  D.systems.forEach(s => { const k = upper(s.team); if (k) sysCount[k] = (sysCount[k] || 0) + 1; });
-
-  const personSel = (nameAttr, curVal, pool, emptyLbl) => {
-    const cur = String(curVal || '').trim();
-    const matched = !cur || pool.some(n => samePerson(n, cur));
-    const opts = [`<option value="">${emptyLbl}</option>`]
-      .concat(!matched ? [`<option value="${esc(cur)}" selected>⚠ ${esc(cur)} (ไม่ตรง Web_Users)</option>`] : [])
-      .concat(pool.map(n => `<option value="${esc(n)}"${cur && samePerson(n, cur) ? ' selected' : ''}>${esc(n)}</option>`));
-    return `<select name="${nameAttr}" class="${matched ? '' : 'warn'}">${opts.join('')}</select>${matched ? '' : '<span class="org-warn">ชื่อเดิมไม่ตรงกับ Web_Users · เลือกใหม่แล้วกดบันทึก</span>'}`;
-  };
-
-  const topBar = `<div class="org-top">
-    <div class="ldtabs" role="group" aria-label="หมวดจัดการ">
-      <button type="button" data-orgtab="teams" aria-pressed="${orgv.tab === 'teams'}">ทีม (${D.teams.length})</button>
-      <button type="button" data-orgtab="systems" aria-pressed="${orgv.tab === 'systems'}">ระบบงาน (${D.systems.length})</button>
-      <button type="button" data-orgtab="users" aria-pressed="${orgv.tab === 'users'}">ผู้ใช้และบทบาท (${D.users.length})</button>
-    </div>
-    <div class="org-acts">
-      <button type="button" class="btn" data-orgreload${orgv.loading ? ' disabled' : ''}>${orgv.loading ? 'กำลังโหลด…' : '↻ รีโหลดข้อมูล'}</button>
-    </div>
-  </div>`;
-
-  let body = '';
-  if (orgv.tab === 'teams') {
-    const rows = D.teams.map(t => `<tr data-orgrow="team" data-key="${esc(t.code)}">
-      <td class="code">${esc(t.code)}</td>
-      <td><input type="text" name="name" value="${esc(t.name)}" placeholder="ชื่อกลุ่มงาน"></td>
-      <td>${personSel('tech', t.tech, techNames, '— เลือกช่าง —')}</td>
-      <td>${personSel('eng', t.eng, engNames, '— เลือกวิศวะ —')}</td>
-      <td><button type="button" class="cntbtn" data-orgteamjump="${esc(t.code)}" title="ดูระบบที่ทีมนี้ดูแล">${sysCount[upper(t.code)] || 0} ระบบ</button></td>
-      <td><input type="text" name="note" value="${esc(t.note)}" placeholder="หมายเหตุ"></td>
-      <td><button type="button" class="btn solid" data-orgsave="team">บันทึก</button></td>
-    </tr>`).join('');
-    body = `<div class="org-card">
-      <h3>ทีมซ่อมบำรุง (M_Team)</h3>
-      <p class="sub">เปลี่ยนช่างหรือวิศวะประจำทีมที่นี่ที่เดียว ระบบใน M_System ที่ผูก TeamCode เดียวกันจะเปลี่ยนตามอัตโนมัติ</p>
-      <div class="tscroll"><table class="org-tbl"><thead><tr><th>ทีม</th><th>กลุ่มงาน (TeamName)</th><th>ช่างประจำทีม</th><th>วิศวะประจำทีม</th><th>ระบบที่ดูแล</th><th>หมายเหตุ</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="7" class="pmnone">ยังไม่มีข้อมูลทีม</td></tr>'}</tbody></table></div>
-    </div>
-    <div class="org-card">
-      <h3>+ เพิ่มทีมใหม่</h3>
-      <div class="org-form" data-orgaddbox="team">
-        <label>รหัสทีม *<input type="text" name="code" maxlength="24" placeholder="เช่น M7"></label>
-        <label>ชื่อกลุ่มงาน<input type="text" name="name" maxlength="200" placeholder="เช่น Utility / HVAC"></label>
-        <label>ช่างประจำทีม<select name="tech"><option value="">— เลือกช่าง —</option>${techNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label>
-        <label>วิศวะประจำทีม<select name="eng"><option value="">— เลือกวิศวะ —</option>${engNames.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label>
-        <label>หมายเหตุ<input type="text" name="note" maxlength="500" placeholder="ไม่บังคับ"></label>
-        <button type="button" class="btn solid" data-orgadd="team">+ เพิ่มทีม</button>
-      </div>
-    </div>
-    <div class="org-card">
-      <h3>ซิงค์ PIC และ TeamCode ไปยังแผน PM (T_PMJob)</h3>
-      <p class="sub">หลังเปลี่ยนช่างประจำทีมหรือย้ายระบบ กดปุ่มนี้เพื่ออัปเดตงาน PM ที่ยังไม่ COMPLETED ให้ตรงกับ M_System อัตโนมัติ (สำรองแท็บเดิมให้ก่อนเขียน)</p>
-      <div class="org-acts">
-        <button type="button" class="btn" data-orgsync="preview">ดูตัวอย่างก่อนซิงค์</button>
-        <button type="button" class="btn solid" data-orgsync="write">ยืนยันซิงค์ PIC ลงชีต</button>
-      </div>
-      ${orgv.syncLog ? `<div class="org-log">${esc(orgv.syncLog)}</div>` : ''}
-    </div>`;
-  } else if (orgv.tab === 'systems') {
-    const groups = uniq(ORG_GROUPS.concat(D.systems.map(s => s.group).filter(Boolean)));
-    const q = upper(orgv.sq);
-    const list = D.systems.filter(s => (!q || upper(s.id).includes(q) || upper(s.name).includes(q))
-      && (!orgv.steam || (orgv.steam === '-' ? !s.team : upper(s.team) === upper(orgv.steam)))
-      && (!orgv.sgrp || upper(s.group) === upper(orgv.sgrp))
-      && (!orgv.sact || (orgv.sact === 'on' ? s.active : !s.active)));
-    const teamOpts = cur => `<option value="">— ไม่มีทีม —</option>` + D.teams.map(t => `<option value="${esc(t.code)}"${upper(t.code) === upper(cur) ? ' selected' : ''}>${esc(t.code)}${t.tech ? ' · ' + esc(t.tech) : ''}</option>`).join('');
-    const rows = list.map(s => {
-      const tm = teamMap[upper(s.team)];
-      return `<tr class="${s.active ? '' : 'off'}" data-orgrow="system" data-key="${esc(s.id)}">
-        <td class="code">${esc(s.id)}</td>
-        <td><input type="text" name="name" value="${esc(s.name)}"></td>
-        <td><select name="group"><option value="">—</option>${groups.map(g => `<option value="${esc(g)}"${upper(g) === upper(s.group) ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></td>
-        <td><select name="team">${teamOpts(s.team)}</select></td>
-        <td style="white-space:nowrap;font-size:12.5px;color:var(--muted)">${tm ? esc([tm.tech, tm.eng].filter(Boolean).join(' / ')) : esc([s.tech, s.eng].filter(Boolean).join(' / ') || '—')}</td>
-        <td style="text-align:center"><input type="checkbox" name="active"${s.active ? ' checked' : ''} aria-label="เปิดใช้งาน"></td>
-        <td><button type="button" class="btn solid" data-orgsave="system">บันทึก</button></td>
-      </tr>`;
-    }).join('');
-    body = `<div class="org-card">
-      <h3>จัดระบบงานเข้าทีม (M_System) · แสดง ${list.length} / ${D.systems.length} ระบบ</h3>
-      <div class="pmbar" style="margin:8px 0 12px">
-        <label class="wide">ค้นหา<input type="search" data-orgf="sq" value="${esc(orgv.sq)}" placeholder="SystemID หรือชื่อระบบ…"></label>
-        <label>ทีม<select data-orgf="steam" class="${orgv.steam ? 'on' : ''}"><option value="">ทุกทีม</option><option value="-"${orgv.steam === '-' ? ' selected' : ''}>ไม่มีทีม</option>${D.teams.map(t => `<option value="${esc(t.code)}"${orgv.steam === t.code ? ' selected' : ''}>${esc(t.code)} (${sysCount[upper(t.code)] || 0})</option>`).join('')}</select></label>
-        <label>กลุ่ม<select data-orgf="sgrp" class="${orgv.sgrp ? 'on' : ''}"><option value="">ทุกกลุ่ม</option>${groups.map(g => `<option value="${esc(g)}"${orgv.sgrp === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
-        <label>สถานะ<select data-orgf="sact" class="${orgv.sact ? 'on' : ''}"><option value="">ทั้งหมด</option><option value="on"${orgv.sact === 'on' ? ' selected' : ''}>เปิดใช้งาน</option><option value="off"${orgv.sact === 'off' ? ' selected' : ''}>ปิดอยู่</option></select></label>
-        ${orgv.sq || orgv.steam || orgv.sgrp || orgv.sact ? '<button type="button" class="xclear" data-orgclear="sys">ล้างตัวกรอง</button>' : ''}
-      </div>
-      <div class="tscroll"><table class="org-tbl"><thead><tr><th>SystemID</th><th>ชื่อระบบ (SystemName)</th><th>กลุ่ม</th><th>ทีม (TeamCode)</th><th>ช่าง / วิศวะ (จากทีม)</th><th>Active</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="7" class="pmnone">ไม่พบระบบที่ตรงกับตัวกรอง</td></tr>'}</tbody></table></div>
-    </div>
-    <div class="org-card">
-      <h3>+ เพิ่มระบบงานใหม่ (M_System)</h3>
-      <div class="org-form" data-orgaddbox="system">
-        <label>SystemID *<input type="text" name="id" maxlength="120" placeholder="เช่น CHILLED WATER PUMP"></label>
-        <label>ชื่อระบบ (SystemName)<input type="text" name="name" maxlength="200" placeholder="เว้นว่าง = ใช้ตาม SystemID"></label>
-        <label>กลุ่ม (SystemGroup)<select name="group">${groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></label>
-        <label>ทีม (TeamCode)<select name="team">${teamOpts('')}</select></label>
-        <button type="button" class="btn solid" data-orgadd="system">+ เพิ่มระบบ</button>
-      </div>
-    </div>`;
-  } else {
-    const q = upper(orgv.uq);
-    const list = D.users.filter(u => (!q || upper(u.username).includes(q) || upper(u.name).includes(q) || upper(u.factory).includes(q))
-      && (!orgv.urole || u.role === orgv.urole)
-      && (!orgv.uact || (orgv.uact === 'on' ? u.active : !u.active)));
-    const facList = `<datalist id="orgFacDl">${D.factories.map(f => `<option value="${esc(f)}">`).join('')}</datalist>`;
-    const rows = list.map(u => `<tr class="${u.active ? '' : 'off'}" data-orgrow="user" data-key="${esc(u.username)}">
-      <td class="code">${esc(u.username)}</td>
-      <td><input type="text" name="name" value="${esc(u.name)}"></td>
-      <td><select name="role">${ORG_ROLES.map(([rv, rl]) => `<option value="${rv}"${u.role === rv ? ' selected' : ''}>${rl}</option>`).join('')}</select></td>
-      <td><input type="text" name="factory" list="orgFacDl" value="${esc(u.factory)}" placeholder="เฉพาะลูกค้า เช่น MTL-1"></td>
-      <td style="text-align:center"><input type="checkbox" name="active"${u.active ? ' checked' : ''} aria-label="เปิดใช้งาน"></td>
-      <td><input type="password" name="password" autocomplete="new-password" placeholder="เว้นว่าง = ไม่เปลี่ยน"></td>
-      <td><button type="button" class="btn solid" data-orgsave="user">บันทึก</button></td>
-    </tr>`).join('');
-    body = `${orgv.lastPw ? `<div class="org-pw">${esc(orgv.lastPw)}</div>` : ''}
-    <div class="org-card">
-      <h3>บัญชีผู้ใช้งานและบทบาท (Web_Users) · แสดง ${list.length} / ${D.users.length} บัญชี</h3>
-      <div class="pmbar" style="margin:8px 0 12px">
-        <label class="wide">ค้นหา<input type="search" data-orgf="uq" value="${esc(orgv.uq)}" placeholder="Username, ชื่อ หรือโรงงาน…"></label>
-        <label>บทบาท<select data-orgf="urole" class="${orgv.urole ? 'on' : ''}"><option value="">ทุกบทบาท</option>${ORG_ROLES.map(([rv, rl]) => `<option value="${rv}"${orgv.urole === rv ? ' selected' : ''}>${rl}</option>`).join('')}</select></label>
-        <label>สถานะ<select data-orgf="uact" class="${orgv.uact ? 'on' : ''}"><option value="">ทั้งหมด</option><option value="on"${orgv.uact === 'on' ? ' selected' : ''}>เปิดใช้งาน</option><option value="off"${orgv.uact === 'off' ? ' selected' : ''}>ปิดอยู่</option></select></label>
-        ${orgv.uq || orgv.urole || orgv.uact ? '<button type="button" class="xclear" data-orgclear="user">ล้างตัวกรอง</button>' : ''}
-      </div>
-      <div class="tscroll"><table class="org-tbl"><thead><tr><th>Username</th><th>ชื่อแสดง (Name)</th><th>บทบาท (Role)</th><th>โรงงาน (Factory)</th><th>Active</th><th>ตั้งรหัสผ่านใหม่</th><th></th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="7" class="pmnone">ไม่พบบัญชีที่ตรงกับตัวกรอง</td></tr>'}</tbody></table></div>
-    </div>
-    <div class="org-card">
-      <h3>+ เพิ่มบัญชีผู้ใช้งานใหม่ (Web_Users)</h3>
-      <div class="org-form" data-orgaddbox="user">
-        <label>Username *<input type="text" name="username" maxlength="80" placeholder="ห้ามมีเว้นวรรค เช่น somchai"></label>
-        <label>ชื่อแสดง (Name) *<input type="text" name="name" maxlength="120" placeholder="เช่น SOMCHAI"></label>
-        <label>บทบาท *<select name="role">${ORG_ROLES.map(([rv, rl]) => `<option value="${rv}">${rl}</option>`).join('')}</select></label>
-        <label>โรงงาน (ลูกค้า)<input type="text" name="factory" list="orgFacDl" maxlength="300" placeholder="เช่น MTL-1 (ช่าง/วิศวะเว้นว่าง)"></label>
-        <label>รหัสผ่าน<input type="text" name="password" maxlength="60" placeholder="เว้นว่าง = สุ่ม 6 หลัก"></label>
-        <button type="button" class="btn solid" data-orgadd="user">+ เพิ่มบัญชี</button>
-      </div>
-    </div>${facList}`;
-  }
-  box.innerHTML = topBar + body;
-}
-$('orgView').addEventListener('input', e => {
-  const k = e.target.dataset && e.target.dataset.orgf;
-  if (k === 'sq' || k === 'uq') { orgv[k] = e.target.value; renderOrg(); const el = $('orgBody').querySelector(`[data-orgf="${k}"]`); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
-});
-$('orgView').addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.orgf;
-  if (k && k !== 'sq' && k !== 'uq') { orgv[k] = e.target.value; renderOrg(); }
-});
-$('orgView').addEventListener('click', async e => {
-  const tab = e.target.closest('[data-orgtab]');
-  if (tab) { orgv.tab = tab.dataset.orgtab; renderOrg(); return; }
-  if (e.target.closest('[data-orgreload]')) { loadOrg(true); return; }
-  const jmp = e.target.closest('[data-orgteamjump]');
-  if (jmp) { orgv.tab = 'systems'; orgv.steam = jmp.dataset.orgteamjump; orgv.sq = ''; orgv.sgrp = ''; orgv.sact = ''; renderOrg(); return; }
-  const clr = e.target.closest('[data-orgclear]');
-  if (clr) {
-    if (clr.dataset.orgclear === 'sys') { orgv.sq = orgv.steam = orgv.sgrp = orgv.sact = ''; }
-    else { orgv.uq = orgv.urole = orgv.uact = ''; }
-    renderOrg(); return;
-  }
-  const sync = e.target.closest('[data-orgsync]');
-  if (sync) {
-    const isWrite = sync.dataset.orgsync === 'write';
-    if (isWrite && !confirm('ยืนยันซิงค์ PIC และ TeamCode ในแผน PM (T_PMJob) ที่ยังไม่ COMPLETED ให้ตรงกับ M_System?\n(ระบบจะสำรองแท็บ T_PMJob ไว้ให้ก่อน)')) return;
-    sync.disabled = true;
-    try {
-      const r = await api({ op: 'adminSyncPMPic', preview: !isWrite });
-      orgv.syncLog = (r.lines || []).join('\n');
-      toast(isWrite ? 'ซิงค์ PIC งาน PM เรียบร้อยแล้ว' : 'โหลดตัวอย่างผลซิงค์แล้ว');
-      if (isWrite) { pmv.data = {}; dropKeptPlans(); }
-    } catch (err) { if (!err.handled) toast(friendly(err)); }
-    renderOrg(); return;
-  }
-  const sv = e.target.closest('[data-orgsave]');
-  if (sv) {
-    const kind = sv.dataset.orgsave, tr = sv.closest('[data-orgrow]'), key = tr.dataset.key;
-    const v = n => (tr.querySelector(`[name="${n}"]`) || {}).value || '';
-    const chk = n => !!(tr.querySelector(`[name="${n}"]`) || {}).checked;
-    sv.disabled = true; sv.textContent = 'กำลังบันทึก…';
-    try {
-      if (kind === 'team') {
-        await api({ op: 'adminTeamSave', team: { code: key, name: v('name'), tech: v('tech'), eng: v('eng'), note: v('note') } });
-        toast('บันทึกทีม ' + key + ' แล้ว');
-      } else if (kind === 'system') {
-        await api({ op: 'adminSystemSave', system: { id: key, origId: key, name: v('name'), group: v('group'), team: v('team'), active: chk('active') } });
-        toast('บันทึกระบบ ' + key + ' แล้ว');
-      } else if (kind === 'user') {
-        await api({ op: 'adminUserSave', user: { username: key, origUsername: key, name: v('name'), role: v('role'), factory: v('factory'), active: chk('active'), password: v('password') } });
-        toast('บันทึกบัญชี ' + key + (v('password') ? ' และเปลี่ยนรหัสผ่านแล้ว' : ' แล้ว'));
-      }
-      await loadOrg(true);
-    } catch (err) { if (!err.handled) toast(friendly(err)); sv.disabled = false; sv.textContent = 'บันทึก'; }
-    return;
-  }
-  const ad = e.target.closest('[data-orgadd]');
-  if (ad) {
-    const kind = ad.dataset.orgadd, box = ad.closest('[data-orgaddbox]');
-    const v = n => ((box.querySelector(`[name="${n}"]`) || {}).value || '').trim();
-    ad.disabled = true;
-    try {
-      if (kind === 'team') {
-        if (!v('code')) throw new Error('กรุณาใส่รหัสทีม');
-        await api({ op: 'adminTeamSave', isNew: true, team: { code: v('code'), name: v('name'), tech: v('tech'), eng: v('eng'), note: v('note') } });
-        toast('เพิ่มทีม ' + upper(v('code')) + ' แล้ว');
-      } else if (kind === 'system') {
-        if (!v('id')) throw new Error('กรุณาใส่ SystemID');
-        await api({ op: 'adminSystemSave', isNew: true, system: { id: v('id'), name: v('name') || v('id'), group: v('group'), team: v('team'), active: true } });
-        toast('เพิ่มระบบ ' + v('id') + ' แล้ว');
-      } else if (kind === 'user') {
-        if (!v('username')) throw new Error('กรุณาใส่ Username');
-        const r = await api({ op: 'adminUserSave', isNew: true, user: { username: v('username'), name: v('name') || v('username'), role: v('role'), factory: v('factory'), active: true, password: v('password') } });
-        orgv.lastPw = r.generatedPassword ? 'สร้างบัญชี "' + r.username + '" แล้ว · รหัสผ่านเริ่มต้น: ' + r.generatedPassword + ' (กรุณาจดเก็บไว้)' : 'สร้างบัญชี "' + r.username + '" เรียบร้อยแล้ว';
-        toast('เพิ่มบัญชี ' + r.username + ' แล้ว');
-      }
-      await loadOrg(true);
-    } catch (err) { if (!err.handled) toast(friendly(err)); ad.disabled = false; }
-  }
 });
 
 function exportTechs() {
